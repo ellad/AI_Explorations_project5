@@ -140,6 +140,22 @@ The Developer prioritized the following additions after receiving feedback. Plan
 
 **Developer review, 2026-11-16:** Desktop interface approved after revising the result tabs, restoring the established page layout, containing slider labels, simplifying the thin-cookie method, and clarifying partial-oil mixing. Mobile review remains pending deployment. Thin, control, dense, partial-oil, and full-oil test bakes remain required before the methods are marked verified.
 
+### Phase 4, Checkpoint 3 — Upgrade my recipe
+
+**Result:** Add eight researched, combinable upgrades that update the ingredient comparison, calorie estimate, and baking method from the same derived recipe.
+
+**Tests:**
+
+- Verify each upgrade independently, reset, and yield scaling.
+- Verify toffee and pecans preserve the approved 340 g control inclusion total, including the combined 190/90/60 split.
+- Verify the 24-hour rest supersedes the oil chill and browned butter cannot combine with oil replacement.
+- Verify calorie and weight/volume displays include edible upgrade ingredients.
+- Verify keyboard operation, incompatibility text, allergen warning, responsive layout, and live announcements.
+- Verify the expandable chooser count and the grouped flavor, mix-in, and technique callouts, including combinations with existing prediction callouts.
+- Run all automated tests and the production build before direct Developer testing.
+
+**Stop condition:** Do not mark this checkpoint complete until the Developer verifies the upgrade controls, combined recipe output, and revised baking instructions directly.
+
 ### Checkpoint 1 — Project foundation and recipe state
 
 **Result:** A minimal Vite application loads the approved control recipe from structured JavaScript data and displays its ingredient weights. Reset restores a fresh copy of that control state.

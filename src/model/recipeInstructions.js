@@ -1,3 +1,5 @@
+import { validateUpgradeCompatibility } from "./recipeUpgrades.js";
+
 const recipeAnchors = Object.freeze({
   thin: Object.freeze({
     id: "thin",
@@ -32,10 +34,13 @@ export function getRecipeAnchor(texturePosition = 0) {
   return recipeAnchors.control;
 }
 
-function fatMixingStep(anchor, oilReplacementPercent, hasCornSyrup) {
+function fatMixingStep(anchor, oilReplacementPercent, hasCornSyrup, brownedButter) {
   const sugarAdditions = hasCornSyrup
     ? "the sugars, corn syrup, and vanilla"
     : "the sugars and vanilla";
+  if (brownedButter) {
+    return `Whisk the cooled, rehydrated browned butter with ${sugarAdditions} until evenly combined; browned butter cannot be creamed like softened butter.`;
+  }
   if (oilReplacementPercent === 100) {
     return `Mix the vegetable oil with ${sugarAdditions} until evenly combined. Liquid oil cannot be creamed like butter.`;
   }
@@ -55,21 +60,47 @@ export function buildRecipeInstructions({
   texturePosition = 0,
   cornSyrupPercent = 0,
   oilReplacementPercent = 0,
-  cookieCount = 24
+  cookieCount = 24,
+  upgrades = {}
 } = {}) {
   const anchor = getRecipeAnchor(texturePosition);
   const numericOil = Number(oilReplacementPercent);
+  const selected = validateUpgradeCompatibility(upgrades, numericOil);
   const hasCornSyrup = Number(cornSyrupPercent) > 0;
   const count = Number(cookieCount);
   const displayPortionGrams = Math.round(anchor.portionGrams * 2) / 2;
   const thin = anchor.id === "thin";
   const dense = anchor.id === "dense";
+  const dryIngredients = selected.espresso
+    ? "flour, baking soda, salt, and espresso powder"
+    : "flour, baking soda, and salt";
+  const chocolateDescription = selected.chocolateBlend
+    ? selected.choppedChocolate
+      ? "chopped semisweet and bittersweet chocolate"
+      : "semisweet and bittersweet chocolate pieces"
+    : selected.choppedChocolate
+      ? "chopped chocolate"
+      : "chocolate morsels";
+  const inclusions = [
+    chocolateDescription,
+    selected.toffee ? "toffee" : "",
+    selected.toastedPecans ? "toasted pecans" : ""
+  ].filter(Boolean).join(", ").replace(/, ([^,]*)$/, ", and $1");
   const steps = [
     `Heat the oven to ${anchor.temperature}. Line baking sheets with parchment paper.`,
-    "Whisk the flour, baking soda, and salt together in a separate bowl.",
-    fatMixingStep(anchor, numericOil, hasCornSyrup),
+    ...(selected.toastedPecans
+      ? ["Toast the pecans until fragrant, let them cool completely, then chop them."]
+      : []),
+    ...(selected.brownedButter
+      ? [
+          "Weigh the butter, then cook it in a light-colored pan until the milk solids turn amber and smell nutty. Transfer all the browned bits and fat to a heat-safe bowl.",
+          "Let the browned butter cool slightly, weigh it again, and whisk in enough water to restore it to its original butter weight. Cool until no longer hot."
+        ]
+      : []),
+    `Whisk the ${dryIngredients} together in a separate bowl.`,
+    fatMixingStep(anchor, numericOil, hasCornSyrup, selected.brownedButter),
     "Mix in the egg until evenly incorporated, scraping the bowl as needed.",
-    `Add the dry ingredients and mix ${thin ? "only" : "just"} until no dry flour remains, then fold in the chocolate morsels.`,
+    `Add the dry ingredients and mix ${thin ? "only" : "just"} until no dry flour remains, then fold in the ${inclusions}.`,
     thin
       ? `Divide the dough into ${count} portions of about ${displayPortionGrams} g each. Shape into low rounds and leave about 3 inches between them.`
       : dense
@@ -77,7 +108,13 @@ export function buildRecipeInstructions({
         : `Divide the dough into ${count} portions of about ${displayPortionGrams} g each and leave about 2 inches between them.`
   ];
 
-  if (numericOil > 0) {
+  if (selected.flakySalt) {
+    steps.push("Lightly sprinkle the shaped portions with flaky sea salt before chilling or baking.");
+  }
+
+  if (selected.overnightRest) {
+    steps.push("Cover and refrigerate the portioned dough for 24 hours so it can hydrate and develop flavor.");
+  } else if (numericOil > 0) {
     steps.push("Chill the portioned dough for 30 minutes before baking so the softer dough can firm up.");
   }
 

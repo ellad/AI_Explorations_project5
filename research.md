@@ -520,3 +520,29 @@ Record consequential changes to the approved scope: what changed, why, and what 
 | [USDA FoodData Central](https://fdc.nal.usda.gov/) and USDA SR Legacy ingredient reports | Reference data (read) | Generic ingredient calorie densities | Public-domain factual data; identify USDA as the source. |
 | [Nestlé Toll House Semi-Sweet Chocolate Morsels](https://www.verybestbaking.com/toll-house/products/semi-sweet-chocolate-morsels-12oz/) | Manufacturer nutrition label (read) | Morsel calories: 70 kcal per 14 g | Label facts only; no text or images reproduced. |
 | Vite | Code (planned) | Dev server and build | MIT, to confirm when installed. |
+
+## Curated recipe upgrades — researched and approved 2026-11-30
+
+The Developer approved eight selectable upgrades. They are recipe transformations and technique choices, not new texture predictions. The interface must update ingredients and instructions without claiming guaranteed results.
+
+### Browned butter with restored water
+
+- King Arthur reports that butter is approximately 15% water and that browning drives off that water before the milk solids toast. Browning only half the butter is their broadly applicable method because the unbrowned half retains water and remains creamable: [A butter trick for better chocolate chip cookies](https://www.kingarthurbaking.com/blog/2021/08/27/a-butter-trick-for-better-chocolate-chip-cookies) and [How to make brown butter](https://www.kingarthurbaking.com/blog/2020/01/08/brown-butter).
+- Serious Eats' published formula browns 225 g butter and adds a roughly 30 mL ice cube, restoring close to the approximately 34 g theoretical water in that amount of butter. Because actual evaporation varies, Half Baked uses a weight-based instruction rather than assuming a fixed loss: weigh the butter before browning, weigh the browned butter, then add enough water to restore the original weight.
+- The Developer chose full browning with water restored. Browned butter cannot be selected with vegetable-oil replacement because the current evidence and model do not define how those transformations combine.
+
+### Inclusions
+
+- The control contains 340 g chocolate for 294 g flour, an inclusion-to-flour ratio of about 1.16.
+- Bon Appétit's brown-butter toffee cookies use 216 g chocolate plus 80 g toffee for 250 g flour, an inclusion-to-flour ratio of about 1.18: [Brown Butter Chocolate Chip Cookies With Toffee](https://www.bonappetit.com/recipe/brown-butter-and-toffee-chocolate-chip-cookies).
+- Sally's tested version uses 225 g chocolate plus 150 g toffee for 313 g flour, a ratio of about 1.20, and notes that the small toffee pieces make the dough more crumbly: [Brown Butter Toffee Chocolate Chip Cookies](https://sallysbakingaddiction.com/brown-butter-toffee-chocolate-chip-cookies/).
+- **Decision:** Preserve the control's 340 g total inclusion load. Toffee replaces 90 g chocolate. Toasted pecans replace another 60 g. With both selected, the control batch contains 190 g chocolate, 90 g toffee, and 60 g pecans. Chopped chocolate changes the form of the remaining chocolate, not its weight.
+- King Arthur's brown-butter cookie uses 57 g pecans with 270 g flour and recommends toasting for flavor: [Joy's Brown Butter Chocolate Chip Cookies with Pecans](https://www.kingarthurbaking.com/recipes/joys-brown-butter-chocolate-chip-cookies-with-pecans-recipe). Half Baked rounds the proportional amount to 60 g and shows a tree-nut warning.
+
+### Flavor and technique upgrades
+
+- Espresso powder: King Arthur recommends a small amount to intensify chocolate without necessarily producing mocha flavor. Half Baked adds 1 teaspoon, represented as approximately 2 g in the control batch: [Baking with espresso powder](https://www.kingarthurbaking.com/blog/2017/01/16/baking-with-espresso-powder).
+- Overnight rest: King Arthur reports that a refrigerated rest allows hydration, improves flavor and browning, solidifies fat, and limits excess spread. Half Baked uses 24 hours; this longer rest supersedes the oil substitution's 30-minute chill: [Recipe of the Year testing](https://www.kingarthurbaking.com/blog/2023/12/27/recipe-of-the-year-chocolate-chip-cookies) and [make-ahead cookie dough](https://www.kingarthurbaking.com/blog/2021/11/26/can-you-make-cookie-dough-ahead-of-time).
+- Chopped chocolate: King Arthur's testing describes more varied distribution and softer melted pockets than uniform chips. It replaces morsels gram-for-gram.
+- Chocolate blend: King Arthur recommends using two kinds of chocolate to bring out a wider range of chocolate flavor notes. Half Baked splits the remaining chocolate weight evenly between semisweet and bittersweet, including after toffee or pecans replace part of the control chocolate: [19 chocolate chip cookie recipes for every baker](https://www.kingarthurbaking.com/blog/2024/03/20/chocolate-chip-cookie-recipes).
+- Flaky salt: King Arthur identifies flaky salt as a finishing salt for cookies rather than a salt to distribute through dough: [Is there a best salt for baking?](https://www.kingarthurbaking.com/blog/2021/06/17/kosher-salt-best-salts-for-baking). Half Baked adds a light sprinkle instruction and does not replace the dough's measured salt.

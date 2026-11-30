@@ -9,6 +9,11 @@ import {
 import { buildRecipeInstructions } from "./model/recipeInstructions.js";
 import { formatIngredientAmount } from "./model/recipeMeasurements.js";
 import { estimateRecipeCalories } from "./model/recipeNutrition.js";
+import {
+  buildUpgradeCalloutGroups,
+  buildUpgradeVisualClasses,
+  selectedUpgradeCount
+} from "./model/recipeUpgrades.js";
 
 const app = document.querySelector("#app");
 let experiment = {
@@ -17,7 +22,8 @@ let experiment = {
   butterCustomized: false,
   cornSyrupPercent: 0,
   oilReplacementPercent: 0,
-  cookieCount: 24
+  cookieCount: 24,
+  upgrades: {}
 };
 let measurementUnit = "weight";
 
@@ -40,6 +46,52 @@ app.innerHTML = `
       </div>
       <p>Illustrative directions, not an exact simulation.</p>
     </div>
+    <details class="upgrade-disclosure">
+      <summary>
+        <span>Upgrade my recipe</span>
+        <strong id="upgrade-count">No upgrades selected</strong>
+      </summary>
+      <section class="upgrade-picker" aria-labelledby="upgrade-title">
+        <h3 id="upgrade-title">Choose recipe upgrades</h3>
+        <p class="upgrade-intro">Ingredient amounts, visual explanations, and baking instructions update automatically.</p>
+        <div class="upgrade-grid">
+          <label class="upgrade-option">
+            <input type="checkbox" name="recipe-upgrade" value="brownedButter">
+            <span><strong>Browned butter</strong><small>Adds deep, nutty flavor and richer caramel notes.</small></span>
+          </label>
+          <label class="upgrade-option">
+            <input type="checkbox" name="recipe-upgrade" value="overnightRest">
+            <span><strong>24-hour rest</strong><small>Deepens flavor, improves hydration, and encourages even browning.</small></span>
+          </label>
+          <label class="upgrade-option">
+            <input type="checkbox" name="recipe-upgrade" value="espresso">
+            <span><strong>Espresso powder</strong><small>Intensifies the chocolate without making the cookie strongly coffee-flavored.</small></span>
+          </label>
+          <label class="upgrade-option">
+            <input type="checkbox" name="recipe-upgrade" value="toffee">
+            <span><strong>Toffee pieces</strong><small>Adds buttery caramel flavor with crisp and chewy pieces.</small></span>
+          </label>
+          <label class="upgrade-option">
+            <input type="checkbox" name="recipe-upgrade" value="choppedChocolate">
+            <span><strong>Chopped chocolate</strong><small>Creates varied chocolate shards and softer melted pockets.</small></span>
+          </label>
+          <label class="upgrade-option">
+            <input type="checkbox" name="recipe-upgrade" value="chocolateBlend">
+            <span><strong>Chocolate blend</strong><small>Adds a more complex balance of sweet and deep chocolate flavors.</small></span>
+          </label>
+          <label class="upgrade-option">
+            <input type="checkbox" name="recipe-upgrade" value="flakySalt">
+            <span><strong>Flaky salt</strong><small>Balances sweetness and adds a delicate salty crunch.</small></span>
+          </label>
+          <label class="upgrade-option">
+            <input type="checkbox" name="recipe-upgrade" value="toastedPecans">
+            <span><strong>Toasted pecans</strong><small>Adds roasted, nutty flavor and crunch. Contains tree nuts.</small></span>
+          </label>
+        </div>
+        <p class="upgrade-note" id="brown-butter-compatibility">Browned butter and vegetable-oil replacement cannot be selected together.</p>
+        <p class="allergen-note" id="pecan-allergen" role="status" hidden><strong>Allergen note:</strong> This experiment contains tree nuts.</p>
+      </section>
+    </details>
     <div class="cookie-stage">
       <div class="callout-layer" id="prediction-callouts"></div>
       <div class="cookie-wrap" aria-hidden="true">
@@ -48,6 +100,13 @@ app.innerHTML = `
           <span class="chip chip-3"></span><span class="chip chip-4"></span>
           <span class="chip chip-5"></span><span class="chip chip-6"></span>
           <span class="chip chip-7"></span><span class="chip chip-8"></span>
+          <span class="toffee-piece toffee-1"></span><span class="toffee-piece toffee-2"></span>
+          <span class="toffee-piece toffee-3"></span><span class="toffee-piece toffee-4"></span>
+          <span class="pecan-piece pecan-1"></span><span class="pecan-piece pecan-2"></span>
+          <span class="pecan-piece pecan-3"></span>
+          <span class="salt-flake salt-1"></span><span class="salt-flake salt-2"></span>
+          <span class="salt-flake salt-3"></span><span class="salt-flake salt-4"></span>
+          <span class="salt-flake salt-5"></span>
           <span class="cookie-sheen"></span>
         </div>
       </div>
@@ -180,6 +239,7 @@ app.innerHTML = `
     <p class="range-note" id="supported-range-note">
       Values outside the supported ratio ranges remain visible, but Half Baked will withhold that prediction.
     </p>
+
   </section>
 
   <section class="recipe-card comparison-card" aria-labelledby="recipe-result-title">
@@ -226,6 +286,11 @@ const cornSyrupOutput = app.querySelector("#corn-syrup-output");
 const oilControl = app.querySelector("#oil-control");
 const oilOutput = app.querySelector("#oil-output");
 const oilTechniqueNote = app.querySelector("#oil-technique-note");
+const upgradeControls = [...app.querySelectorAll("[name='recipe-upgrade']")];
+const brownedButterControl = upgradeControls.find(({ value }) => value === "brownedButter");
+const brownButterCompatibility = app.querySelector("#brown-butter-compatibility");
+const pecanAllergen = app.querySelector("#pecan-allergen");
+const upgradeCount = app.querySelector("#upgrade-count");
 const yieldControl = app.querySelector("#yield-control");
 const yieldError = app.querySelector("#yield-error");
 const comparisonContainer = app.querySelector("#recipe-comparison");
@@ -345,7 +410,7 @@ function renderWarnings(warnings) {
     .join("");
 }
 
-function renderPredictionDetail({ quality, direction, conflict, contributors }) {
+function renderPredictionDetail({ type = "prediction", quality, direction, conflict, contributors }) {
   predictionDialogContent.innerHTML = `
     <h2 id="prediction-dialog-title">${quality}</h2>
     <h3>${direction}</h3>
@@ -357,7 +422,7 @@ function renderPredictionDetail({ quality, direction, conflict, contributors }) 
             <li class="contributor" data-rule="${rule}">
               <div class="contributor-heading">
                 <strong>${variable}</strong>
-                <span class="evidence">${evidence}</span>
+                ${evidence ? `<span class="evidence">${evidence}</span>` : ""}
               </div>
               ${conflict ? `<p class="contributor-direction">${contributorDirection}</p>` : ""}
               <p>${explanation}</p>
@@ -369,7 +434,7 @@ function renderPredictionDetail({ quality, direction, conflict, contributors }) 
   `;
 }
 
-function renderCookiePreview(predictionGroups) {
+function renderCookiePreview(predictionGroups, calloutGroups = predictionGroups, upgrades = {}) {
   const directions = new Map(
     predictionGroups.map(({ quality, direction }) => [quality, direction])
   );
@@ -387,15 +452,16 @@ function renderCookiePreview(predictionGroups) {
   if ([...directions.values()].some((direction) => direction === "Competing effects")) {
     cookieVisual.classList.add("has-competing-effects");
   }
+  cookieVisual.classList.add(...buildUpgradeVisualClasses(upgrades));
 
-  const callouts = predictionGroups.length
-    ? predictionGroups
+  const callouts = calloutGroups.length
+    ? calloutGroups
         .map(
-          ({ quality, direction }) => `
-            <button class="prediction-callout" type="button" data-prediction-index="${predictionGroups.findIndex((group) => group.quality === quality)}" aria-haspopup="dialog">
+          ({ type = "prediction", quality, direction }, index) => `
+            <button class="prediction-callout ${type === "upgrade" ? "is-upgrade" : ""}" type="button" data-prediction-index="${index}" aria-haspopup="dialog">
               <span>${quality}</span>
               <strong>${direction}</strong>
-              <small>Read prediction</small>
+              <small>${type === "upgrade" ? "Read upgrade details" : "Read prediction"}</small>
             </button>
           `
         )
@@ -416,12 +482,14 @@ function updateExperiment(announcement) {
   renderCalories(result);
   renderInstructions(buildRecipeInstructions(experiment));
   renderWarnings(result.warnings);
-  currentPredictionGroups = result.predictionGroups;
-  renderCookiePreview(result.predictionGroups);
+  const upgradeGroups = buildUpgradeCalloutGroups(experiment.upgrades);
+  currentPredictionGroups = [...result.predictionGroups, ...upgradeGroups];
+  renderCookiePreview(result.predictionGroups, currentPredictionGroups, experiment.upgrades);
   const customized =
     experiment.butterCustomized ||
     experiment.cornSyrupPercent !== 0 ||
-    experiment.oilReplacementPercent !== 0;
+    experiment.oilReplacementPercent !== 0 ||
+    Object.values(experiment.upgrades).some(Boolean);
   const positionName =
     experiment.texturePosition < 0
       ? "Thin and crispy direction"
@@ -437,6 +505,19 @@ function updateExperiment(announcement) {
   );
   cornSyrupOutput.textContent = `${experiment.cornSyrupPercent}%`;
   oilOutput.textContent = `${experiment.oilReplacementPercent}%`;
+  const brownedButterSelected = Boolean(experiment.upgrades.brownedButter);
+  brownedButterControl.disabled = experiment.oilReplacementPercent > 0;
+  oilControl.disabled = brownedButterSelected;
+  brownButterCompatibility.textContent = brownedButterSelected
+    ? "Vegetable-oil replacement is unavailable while browned butter is selected."
+    : experiment.oilReplacementPercent > 0
+      ? "Browned butter is unavailable while vegetable-oil replacement is selected."
+      : "Browned butter and vegetable-oil replacement cannot be selected together.";
+  pecanAllergen.hidden = !experiment.upgrades.toastedPecans;
+  const upgradeTotal = selectedUpgradeCount(experiment.upgrades);
+  upgradeCount.textContent = upgradeTotal === 0
+    ? "No upgrades selected"
+    : `${upgradeTotal} ${upgradeTotal === 1 ? "upgrade" : "upgrades"} selected`;
   status.textContent = announcement;
 }
 
@@ -538,6 +619,22 @@ oilControl.addEventListener("input", () => {
   );
 });
 
+for (const upgradeControl of upgradeControls) {
+  upgradeControl.addEventListener("change", () => {
+    experiment = {
+      ...experiment,
+      upgrades: {
+        ...experiment.upgrades,
+        [upgradeControl.value]: upgradeControl.checked
+      }
+    };
+    const name = upgradeControl.closest("label").querySelector("strong").textContent;
+    updateExperiment(
+      `${name} ${upgradeControl.checked ? "selected" : "removed"}. Recipe and instructions updated.`
+    );
+  });
+}
+
 app.querySelector("#reset-recipe").addEventListener("click", (event) => {
   experiment = {
     texturePosition: 0,
@@ -545,7 +642,8 @@ app.querySelector("#reset-recipe").addEventListener("click", (event) => {
     butterCustomized: false,
     cornSyrupPercent: 0,
     oilReplacementPercent: 0,
-    cookieCount: 24
+    cookieCount: 24,
+    upgrades: {}
   };
   textureControl.value = "0";
   butterRatioControl.value = "0";
@@ -555,6 +653,11 @@ app.querySelector("#reset-recipe").addEventListener("click", (event) => {
   yieldControl.value = "24";
   yieldControl.removeAttribute("aria-invalid");
   yieldError.textContent = "";
+  for (const upgradeControl of upgradeControls) {
+    upgradeControl.checked = false;
+    upgradeControl.disabled = false;
+  }
+  oilControl.disabled = false;
   updateExperiment("Recipe reset to the control amounts. Predictions cleared.");
   event.currentTarget.focus();
 });

@@ -1,5 +1,6 @@
 import { controlRecipe } from "../data/controlRecipe.js";
 import { getRecipeAnchor } from "./recipeInstructions.js";
+import { applyRecipeUpgrades, validateUpgradeCompatibility } from "./recipeUpgrades.js";
 
 const CONTROL_FLOUR_GRAMS = 294;
 const CONTROL_COOKIE_COUNT = 24;
@@ -392,7 +393,8 @@ export function evaluateExperiment({
   cornSyrupPercent = 0,
   oilReplacementPercent = 0,
   cookieCount = CONTROL_COOKIE_COUNT,
-  texturePosition = supportedLimits.texturePosition.control
+  texturePosition = supportedLimits.texturePosition.control,
+  upgrades = {}
 } = {}) {
   const oilValidation = validateOilReplacement(oilReplacementPercent);
   if (!oilValidation.valid) {
@@ -401,6 +403,7 @@ export function evaluateExperiment({
 
   const numericCornSyrupPercent = Number(cornSyrupPercent);
   const numericOilReplacementPercent = Number(oilReplacementPercent);
+  const selectedUpgrades = validateUpgradeCompatibility(upgrades, numericOilReplacementPercent);
   const numericCookieCount = Number(cookieCount);
   const numericTexturePosition = Number(texturePosition);
   const mappedButterRatio = buildTextureRatios(numericTexturePosition).butter;
@@ -428,7 +431,24 @@ export function evaluateExperiment({
     numericOilReplacementPercent
   );
   const recipeAnchor = getRecipeAnchor(numericTexturePosition);
-  const recipe = buildScaledRecipe(ratios, numericCookieCount, recipeAnchor.portionGrams);
+  const baseRecipe = buildScaledRecipe(ratios, numericCookieCount, recipeAnchor.portionGrams);
+  const recipe = applyRecipeUpgrades(baseRecipe, selectedUpgrades);
+  const displayRatios = { ...ratios };
+  if (selectedUpgrades.toffee) {
+    displayRatios.toffee = ratios.chocolate * (90 / 340);
+    displayRatios.chocolate -= displayRatios.toffee;
+  }
+  if (selectedUpgrades.toastedPecans) {
+    displayRatios.pecans = ratios.chocolate * (60 / 340);
+    displayRatios.chocolate -= displayRatios.pecans;
+  }
+  if (selectedUpgrades.chocolateBlend) {
+    displayRatios["bittersweet-chocolate"] = displayRatios.chocolate / 2;
+    displayRatios.chocolate /= 2;
+  }
+  if (selectedUpgrades.espresso) {
+    displayRatios["espresso-powder"] = 2 / CONTROL_FLOUR_GRAMS;
+  }
   const totalDoughGrams = recipe.ingredients.reduce(
     (total, ingredient) => total + ingredient.grams,
     0
@@ -450,7 +470,7 @@ export function evaluateExperiment({
 
   return {
     recipe,
-    ratios,
+    ratios: displayRatios,
     portion: {
       cookieCount: numericCookieCount,
       totalDoughGrams,
@@ -472,8 +492,12 @@ const comparisonIngredientOrder = Object.freeze([
   "brown-sugar",
   "corn-syrup",
   "chocolate",
+  "bittersweet-chocolate",
+  "toffee",
+  "pecans",
   "egg",
   "baking-soda",
+  "espresso-powder",
   "salt",
   "vanilla"
 ]);
@@ -508,7 +532,7 @@ export function compareExperimentToControl(experiment = {}) {
     })
     .filter(
       ({ id, control, experiment }) =>
-        !["corn-syrup", "vegetable-oil"].includes(id) ||
+        !["corn-syrup", "vegetable-oil", "bittersweet-chocolate", "toffee", "pecans", "espresso-powder"].includes(id) ||
         control.grams !== 0 ||
         experiment.grams !== 0
     );

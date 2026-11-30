@@ -244,6 +244,28 @@ The recipe result card has two keyboard-accessible tabs: **Recipe output** and *
 - The interface states that these combined methods require direct test-bake verification. Do not present the timing or outcome as guaranteed.
 - Tabs support click, `Tab`, Left Arrow, and Right Arrow operation with correct tab and tabpanel semantics. Both views remain usable at narrow widths without horizontal page scrolling.
 
+### Upgrade my recipe — approved 2026-11-30
+
+The User can independently select browned butter, a 24-hour rest, espresso powder, toffee, chopped chocolate, a semisweet/bittersweet chocolate blend, flaky salt, and toasted pecans. Upgrades update the experiment recipe, calorie estimate, and baking instructions; they do not add unsupported texture predictions.
+
+- Toffee replaces chocolate at a control-batch split of 250 g chocolate and 90 g toffee.
+- Toasted pecans replace another 60 g chocolate. Selecting both produces 190 g chocolate, 90 g toffee, and 60 g pecans, preserving 340 g total inclusions. Show a visible tree-nut warning.
+- Chopped chocolate changes the remaining chocolate's name and preparation but not its weight.
+- Chocolate blend divides the remaining chocolate evenly between semisweet and bittersweet without changing the total inclusion weight. It combines with chopped chocolate, toffee, and pecans.
+- Espresso powder adds approximately 2 g per control batch and scales with the recipe.
+- Flaky salt adds a finishing step without replacing the salt mixed into the dough.
+- A selected 24-hour rest replaces the shorter 30-minute oil chill.
+- Browned butter instructions brown all calculated butter, retain the browned solids, and add enough water to restore the mixture to its original butter weight. Do not assume a fixed water loss.
+- Browned butter and vegetable-oil replacement are mutually exclusive. Disable the unavailable control and explain why in visible text.
+- Reset clears every upgrade. Every selection remains keyboard accessible, and changes are announced without moving focus.
+- Ingredient comparisons keep ratios and changes explicit. Technique-only upgrades may rename an ingredient or revise instructions without marking its formula ratio as changed.
+- The upgrade chooser lives in an expandable control within the visual-prediction card. Its summary reports the number of selected upgrades.
+- Selected upgrades add grouped **Flavor upgrades**, **Mix-in upgrades**, and **Technique upgrades** callouts around the cookie. Empty groups are omitted.
+- Upgrade callouts open the existing accessible detail dialog and identify every selected contributor with its researched explanation. They do not use evidence-strength labels intended for texture predictions.
+- Existing spread, texture, and moisture predictions remain separate from upgrade explanations. At narrow widths, all applicable callouts stack without overlap.
+- The expandable upgrade header and open panel use one continuous background treatment.
+- Visible inclusions reinforce selected recipe changes on the illustrated cookie: toffee pieces, pecans, chopped-chocolate shapes, semisweet/bittersweet color variation, and flaky salt. Flavor or technique changes that are not visually observable remain text-only rather than receiving invented graphics.
+
 ### Phase 2 completion checks
 
 The core is proven when the Developer verifies that:
