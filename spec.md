@@ -18,6 +18,12 @@ When you begin this step, start a fresh chat so its transcript stays clean. For 
 
 What Users should be able to do and experience in the current version, tied to the goals in your pitch.
 
+### Current Phase 5 version
+
+**Status, 2026-11-30:** Implemented and covered by 50 automated tests; final Developer review, mobile and peer review, and planned test bakes remain open.
+
+The current version combines the supported texture and substitution model with a responsive qualitative cookie preview, accessible prediction details, a control-versus-experiment recipe comparison, weight and practical-volume displays, estimated calories, adaptive baking instructions, and eight researched recipe upgrades. All outputs derive from the same experiment state. Predictions remain cautious and evidence-labeled; upgrade explanations do not claim unsupported texture outcomes.
+
 ### Phase 2 goal
 
 **Status:** Completed and verified by the Developer on 2026-11-09.
@@ -253,10 +259,10 @@ The User can independently select browned butter, a 24-hour rest, espresso powde
 - Chopped chocolate changes the remaining chocolate's name and preparation but not its weight.
 - Chocolate blend divides the remaining chocolate evenly between semisweet and bittersweet without changing the total inclusion weight. It combines with chopped chocolate, toffee, and pecans.
 - Espresso powder adds approximately 2 g per control batch and scales with the recipe.
-- Flaky salt adds a finishing step without replacing the salt mixed into the dough.
+- Flaky salt adds a finishing step immediately after baking, while the cookies are warm, without replacing the salt mixed into the dough.
 - A selected 24-hour rest replaces the shorter 30-minute oil chill.
 - Browned butter instructions brown all calculated butter, retain the browned solids, and add enough water to restore the mixture to its original butter weight. Do not assume a fixed water loss.
-- Browned butter and vegetable-oil replacement are mutually exclusive. Disable the unavailable control and explain why in visible text.
+- Browned butter and vegetable-oil replacement are mutually exclusive. When browned butter is selected, keep the oil control focusable but mark it unavailable; reject an attempted change, restore its prior value, and show and announce a brief explanation. When oil is nonzero, disable browned butter and explain why in visible text.
 - Reset clears every upgrade. Every selection remains keyboard accessible, and changes are announced without moving focus.
 - Ingredient comparisons keep ratios and changes explicit. Technique-only upgrades may rename an ingredient or revise instructions without marking its formula ratio as changed.
 - The upgrade chooser lives in an expandable control within the visual-prediction card. Its summary reports the number of selected upgrades.
@@ -265,6 +271,8 @@ The User can independently select browned butter, a 24-hour rest, espresso powde
 - Existing spread, texture, and moisture predictions remain separate from upgrade explanations. At narrow widths, all applicable callouts stack without overlap.
 - The expandable upgrade header and open panel use one continuous background treatment.
 - Visible inclusions reinforce selected recipe changes on the illustrated cookie: toffee pieces, pecans, chopped-chocolate shapes, semisweet/bittersweet color variation, and flaky salt. Flavor or technique changes that are not visually observable remain text-only rather than receiving invented graphics.
+- Instructions prepare selected inclusions before mixing: chopped chocolate receives an explicit chopping step, toffee may use premade bits or chopped toffee candy, and pecans are toasted, cooled, and chopped.
+- Instruction order remains chronological for combined upgrades. When oil or a 24-hour rest requires chilling, oven preheating follows that chill; baking is followed by flaky salt when selected and then cooling.
 
 ### Phase 2 completion checks
 
@@ -285,31 +293,37 @@ How the system works and the structural decisions that keep it coherent, consist
 
 The main parts of the system, what each is responsible for, and how they connect. Include a simple diagram.
 
-The first version is a static HTML, CSS, and JavaScript application built with Vite. Keep the recipe facts, rule evaluation, and interface rendering separate so the predictions can be tested without relying on the page layout.
+The project is a static HTML, CSS, and JavaScript application built with Vite. Recipe facts, transformations, predictions, measurements, nutrition, instructions, and interface rendering remain separate so the model can be tested without relying on the page layout.
 
 ```text
 User controls
      |
      v
-Recipe state -----> Rule evaluator -----> Prediction results
-     |                                      |
-     v                                      v
-Ingredient view                         Result view
+Experiment state -----> Recipe transformations -----> Derived recipe
+       |                        |                           |
+       v                        v                           v
+Prediction rules       Instructions/nutrition      Comparison/output
+       \_______________________|___________________________/
+                               |
+                               v
+                 Preview, callouts, tabs, and status
 ```
 
-- **Recipe data:** immutable control amounts and supported boundaries.
-- **Recipe state:** the User's current ingredient amounts and substitutions.
-- **Rule evaluator:** pure functions that compare current state with the control and return predictions, warnings, evidence labels, and explanations.
-- **Interface:** controls the state and renders ingredients and returned results.
+- **Recipe data:** immutable control amounts, measurement facts, nutrition data, and supported boundaries.
+- **Experiment state:** texture position, individual adjustments, substitutions, yield, and selected upgrades.
+- **Transformations:** pure functions derive formula ratios, scaled ingredients, upgrade ingredients, comparisons, measurements, calories, instructions, predictions, and warnings.
+- **Interface:** owns display state such as the selected measurement unit, result tab, or open dialog and renders every result from derived model output.
 
 ### Data and state
 
 What information the system keeps, where each piece lives, and how it moves and changes. Name the single source of truth for each important piece of state.
 
 - The control recipe data is the single source of truth for original ingredient amounts.
-- The current recipe state is the single source of truth for the active experiment.
+- The current experiment state is the single source of truth for texture, substitutions, yield, and upgrades.
 - Supported ranges and evidence labels live with the prediction rules, not in interface text.
-- Predictions are derived from the current recipe state. They are not stored or edited separately.
+- Predictions, ingredients, comparisons, calories, and instructions are derived from experiment state. They are not stored or edited separately.
+- Grams remain the calculation source of truth; practical volume measures are display conversions.
+- Upgrade compatibility is validated in the shared model before the interface renders derived results.
 - Total sugar remains explicit so substitution calculations can be checked without accumulating rounding errors.
 - Reset creates a fresh copy of the control state; it does not reverse prior changes one at a time.
 
@@ -317,21 +331,21 @@ What information the system keeps, where each piece lives, and how it moves and 
 
 How User input or other events lead to changes in state and then to what the User sees, hears, or receives.
 
-1. A User changes the grouped texture, butter ratio, corn syrup, oil replacement, or desired cookie count.
-2. The input handler creates the next recipe state.
-3. The rule evaluator validates supported ranges and derives predictions.
-4. The interface renders the cookie preview, callouts, ingredient amounts, warnings, prediction directions, labels, and explanations from that result.
+1. A User changes texture, butter ratio, corn syrup, oil replacement, desired cookie count, display unit, or a recipe upgrade.
+2. Recipe-changing input creates the next experiment state; display-only input updates interface state.
+3. Shared model functions validate supported ranges and compatibility, then derive the recipe, predictions, comparison, nutrition estimate, and baking method.
+4. The interface renders the cookie preview, callouts, ingredient amounts, selected units, calories, instructions, warnings, labels, and explanations from those results.
 5. Assistive technology receives a concise update describing what changed.
 
 ### Visual and content rules
 
 The shared rules that establish the art style and keep the presentation consistent, such as branding, layout, color, type, motion, sound, and asset conventions.
 
-- Phase 2 prioritizes legibility and comparison over final branding.
+- Preserve the established warm kitchen-and-lab branding while prioritizing legibility and comparison.
 - Always pair direction with words; color and graphics may reinforce but never replace the text.
 - Keep the control amount, current amount, prediction, confidence label, and explanation visually distinct.
 - Use cautious language such as “is likely to” and “may,” never “will.”
-- Keep source attribution available from each prediction or its explanation area. The exact citation interaction is provisional until the interface is designed.
+- Keep research limitations and the results-vary statement visible; source details remain documented in `research.md`.
 - Treat the cookie as a qualitative diagram: motion and appearance may reinforce supported directions, but callout text remains authoritative.
 
 ### Structure rules
@@ -340,10 +354,11 @@ The conventions that keep the system lean: how files and code are organized, whe
 
 - Store recipe facts once and derive views from them.
 - Keep prediction rules independent of DOM elements and CSS.
-- A rule returns structured data; it does not write interface copy directly into the page.
+- Model modules return structured data and domain-specific explanations; DOM construction stays in the interface module.
 - Do not add a framework, server, database, account system, or persistence for this checkpoint.
 - Do not add a new ingredient or substitution until its supported range, direction, evidence label, explanation, and failure behavior are defined here or in `research.md`.
 - Treat conflicting effects as separate explanations instead of hiding them behind a composite score.
+- Apply upgrades in one shared transformation path so recipe output, calories, instructions, and callouts cannot silently diverge.
 
 ### Decisions and changes
 
@@ -356,3 +371,5 @@ Consequential structural decisions, the alternatives considered, and why you cho
 - **2026-11-06 — Conflicts remain visible:** Rules do not cancel one another into a single result. Showing each cause preserves uncertainty and makes the model explainable.
 - **2026-11-02 and 2026-11-09 — Grouped texture mapping:** The Developer approved a dense-and-chewy to thin-and-crispy axis, with the Toll House control at the midpoint; flour-to-butter reference points of approximately `1.04`, `1.3`, and `1.6`; total sugar from 125% to 75% of control; brown sugar from 45% to 70% of total sugar; one egg only at the crispy endpoint and two eggs elsewhere; and baking soda linked proportionally to brown-sugar weight. Flour stays the formula's `1.0` reference so this mapping extends the existing ratio-first structure without expanding the Phase 2 butter limit.
 - **2026-11-16 — Prediction-led visual preview:** The Developer's sketch established a large central cookie with surrounding callouts. The cookie visualization and every applicable callout derive from `predictionGroups`, keeping the overview consistent with the detailed evidence and avoiding a second visual-only rule system.
+- **2026-11-16 — Derived recipe outputs:** Adaptive instructions, practical measurements, and calorie estimates are derived from model output while grams remain the calculation source of truth.
+- **2026-11-30 — Curated upgrades:** Eight approved upgrades use a shared transformation layer for ingredients, nutrition, instructions, callouts, and compatibility. Upgrade explanations remain separate from evidence-labeled texture predictions.

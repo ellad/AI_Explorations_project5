@@ -452,26 +452,26 @@ The instruction system uses three method anchors while keeping Half Baked's exis
 ### Next research steps
 
 1. ~~Read the Pareyt & Delcour review~~ Dropped: no access (2026-11-02). The model relies on the sources already read (SE, ISU, KA, ATK, tested recipes, chef and student tests). Revisit only if access appears.
-2. Find sources with measured data (spread diameters, sugar/leavening/egg ranges) to fill the gaps SE leaves. Candidates: cereal chemistry cookie spread studies, King Arthur test-kitchen posts.
-3. ~~Convert the control recipe to weights~~ Done above. Remaining: replace derived weights with a published Toll House weight conversion if the Developer finds one.
-4. Decide Questions 2–6, then derive the first rule table for `spec.md`.
+2. Complete the planned thin, control, dense, partial-oil, and full-oil test bakes. Record comparable observations and use them to confirm or revise the adaptive methods and oil predictions.
+3. Seek measured spread or texture data only if test-bake results expose a decision the current evidence cannot resolve. Do not expand the model merely because additional sources exist.
+4. Confirm publication terms and final credits for the recipe, nutrition, code, and visual sources actually used in the delivered project.
 
 ## Scope
 
 ### Stretch goals
 
-From the approved pitch, in pitch order (Developer to reprioritize):
+From the approved pitch, with current status:
 
-1. Ingredient temperatures and states (cold, softened, browned, melted butter).
-2. Techniques (creaming time, mixing method, chilled vs unchilled dough).
+1. Ingredient temperatures and states: **partly implemented** through browned butter and the researched butter/oil methods.
+2. Techniques: **partly implemented** through adaptive mixing, chilling, and the optional 24-hour rest.
 3. Save or export a modified recipe.
 4. Side-by-side history of experiments.
-5. Photographs from real test batches.
+5. Photographs from real test batches: **not implemented; test bakes remain required for validation.**
 6. Egg substitutes (applesauce, flax; research above), added 2026-11-02 after being cut from the MVP.
 7. Browning readout (research above), added 2026-11-02 after being cut from the MVP.
 8. Another cookie style or baked good with its own researched model.
 
-Note: the sources so far already cover butter state and chilling qualitatively, so goals 1–2 may be cheaper than expected. Whether they join the MVP is the Developer's call.
+The implemented curated upgrades add researched flavor, inclusion, and technique choices without adding unsupported texture predictions. Save/export, experiment history, egg substitutes, a browning readout, test-batch photographs, and additional baked goods remain outside the current version.
 
 ### Scope changes
 
@@ -519,7 +519,7 @@ Record consequential changes to the approved scope: what changed, why, and what 
 | [Broma Bakery, Copycat Levain Bakery Chocolate Chip Cookies](https://bromabakery.com/copycat-levain-bakery-chocolate-chip-cookies/), Michelle Norris | Reference method (read) | Nut-free dense-cookie example and chilling alternative | Cite; no text or photos reproduced. |
 | [USDA FoodData Central](https://fdc.nal.usda.gov/) and USDA SR Legacy ingredient reports | Reference data (read) | Generic ingredient calorie densities | Public-domain factual data; identify USDA as the source. |
 | [Nestlé Toll House Semi-Sweet Chocolate Morsels](https://www.verybestbaking.com/toll-house/products/semi-sweet-chocolate-morsels-12oz/) | Manufacturer nutrition label (read) | Morsel calories: 70 kcal per 14 g | Label facts only; no text or images reproduced. |
-| Vite | Code (planned) | Dev server and build | MIT, to confirm when installed. |
+| Vite 6.4.5 | Development dependency (installed) | Local development server and production build | MIT, confirmed from the installed package metadata. |
 
 ## Curated recipe upgrades — researched and approved 2026-11-30
 
@@ -536,7 +536,7 @@ The Developer approved eight selectable upgrades. They are recipe transformation
 - The control contains 340 g chocolate for 294 g flour, an inclusion-to-flour ratio of about 1.16.
 - Bon Appétit's brown-butter toffee cookies use 216 g chocolate plus 80 g toffee for 250 g flour, an inclusion-to-flour ratio of about 1.18: [Brown Butter Chocolate Chip Cookies With Toffee](https://www.bonappetit.com/recipe/brown-butter-and-toffee-chocolate-chip-cookies).
 - Sally's tested version uses 225 g chocolate plus 150 g toffee for 313 g flour, a ratio of about 1.20, and notes that the small toffee pieces make the dough more crumbly: [Brown Butter Toffee Chocolate Chip Cookies](https://sallysbakingaddiction.com/brown-butter-toffee-chocolate-chip-cookies/).
-- **Decision:** Preserve the control's 340 g total inclusion load. Toffee replaces 90 g chocolate. Toasted pecans replace another 60 g. With both selected, the control batch contains 190 g chocolate, 90 g toffee, and 60 g pecans. Chopped chocolate changes the form of the remaining chocolate, not its weight.
+- **Decision:** Preserve the control's 340 g total inclusion load. Toffee replaces 90 g chocolate and may be premade toffee bits or toffee candy chopped into small pieces. Toasted pecans replace another 60 g. With both selected, the control batch contains 190 g chocolate, 90 g toffee, and 60 g pecans. Chopped chocolate changes the form of the remaining chocolate, not its weight, and receives an explicit preparation step.
 - King Arthur's brown-butter cookie uses 57 g pecans with 270 g flour and recommends toasting for flavor: [Joy's Brown Butter Chocolate Chip Cookies with Pecans](https://www.kingarthurbaking.com/recipes/joys-brown-butter-chocolate-chip-cookies-with-pecans-recipe). Half Baked rounds the proportional amount to 60 g and shows a tree-nut warning.
 
 ### Flavor and technique upgrades
@@ -545,4 +545,4 @@ The Developer approved eight selectable upgrades. They are recipe transformation
 - Overnight rest: King Arthur reports that a refrigerated rest allows hydration, improves flavor and browning, solidifies fat, and limits excess spread. Half Baked uses 24 hours; this longer rest supersedes the oil substitution's 30-minute chill: [Recipe of the Year testing](https://www.kingarthurbaking.com/blog/2023/12/27/recipe-of-the-year-chocolate-chip-cookies) and [make-ahead cookie dough](https://www.kingarthurbaking.com/blog/2021/11/26/can-you-make-cookie-dough-ahead-of-time).
 - Chopped chocolate: King Arthur's testing describes more varied distribution and softer melted pockets than uniform chips. It replaces morsels gram-for-gram.
 - Chocolate blend: King Arthur recommends using two kinds of chocolate to bring out a wider range of chocolate flavor notes. Half Baked splits the remaining chocolate weight evenly between semisweet and bittersweet, including after toffee or pecans replace part of the control chocolate: [19 chocolate chip cookie recipes for every baker](https://www.kingarthurbaking.com/blog/2024/03/20/chocolate-chip-cookie-recipes).
-- Flaky salt: King Arthur identifies flaky salt as a finishing salt for cookies rather than a salt to distribute through dough: [Is there a best salt for baking?](https://www.kingarthurbaking.com/blog/2021/06/17/kosher-salt-best-salts-for-baking). Half Baked adds a light sprinkle instruction and does not replace the dough's measured salt.
+- Flaky salt: King Arthur identifies flaky salt as a finishing salt for cookies rather than a salt to distribute through dough: [Is there a best salt for baking?](https://www.kingarthurbaking.com/blog/2021/06/17/kosher-salt-best-salts-for-baking). King Arthur also recommends sprinkling baked cookies while warm: [Why I always bake a few test cookies first](https://www.kingarthurbaking.com/blog/2021/09/14/why-i-always-bake-a-few-test-cookies-first). Half Baked uses that after-baking timing and does not replace the dough's measured salt.

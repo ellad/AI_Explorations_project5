@@ -20,9 +20,9 @@ The current plan for each phase, starting from the map in your pitch. Update it 
 
 - **Phase 1 — Ideate and pitch (complete):** Chose Half Baked, defined the audience and scope, and received approval for the pitch.
 - **Phase 2 — Prove the core (complete):** Implemented and verified one complete prediction loop using the control recipe, butter-ratio adjustment, and corn-syrup substitution.
-- **Phase 3 — Expand and test (current):** Add the approved grouped texture control and butter-to-oil substitution after the first rules are stable. Begin comparison views and usability testing.
-- **Phase 4 — Revise and prepare for peer review:** Improve responsive layout, accessibility, explanations, supported-range warnings, branding, and overall stability. Publish a peer-review version.
-- **Phase 5 — Finish and showcase:** Respond to feedback, simplify the system, verify the final model and interface, finish documentation, and publish the final version.
+- **Phase 3 — Expand and test (complete):** Added and verified the grouped texture control, butter-to-oil substitution, control-versus-experiment comparison, and compact controls.
+- **Phase 4 — Revise and prepare for peer review (implementation complete; direct verification partly open):** Added the responsive prediction-led cookie preview, accessible detail dialogs, adaptive baking instructions, weight/volume display, calorie estimates, and researched recipe upgrades. Desktop instruction review is complete; mobile review and test-bake validation remain open.
+- **Phase 5 — Finish and showcase (current):** Complete direct and peer review, run the planned test bakes, simplify and verify the finished system, complete the breakdown and debrief, and publish the final version.
 
 ## Checkpoints
 
@@ -121,7 +121,7 @@ The Developer prioritized the following additions after receiving feedback. Plan
 
 **Scope rule:** Baking instructions, estimated calories, and the weight/volume toggle are planned Phase 4 work. Curated upgrades and Build my recipe are prioritized stretch features in that order. Completing the required Phase 4 work and preparing a stable peer-review version take precedence over either stretch feature.
 
-**Next planning checkpoint:** Before implementing baking instructions, specify the control recipe's complete method, identify which steps change for supported experiments, and define the acceptance checks for desktop, mobile, and assistive technology. Stop for Developer approval before implementation.
+**Status, 2026-11-30:** Baking instructions, calorie estimates, the weight/volume display, and curated upgrades have been implemented. **Build my recipe** remains outside the current scope unless the Developer explicitly prioritizes it after final verification.
 
 ### Phase 4, Checkpoint 2 — Recipe output and baking instructions
 
@@ -155,6 +155,25 @@ The Developer prioritized the following additions after receiving feedback. Plan
 - Run all automated tests and the production build before direct Developer testing.
 
 **Stop condition:** Do not mark this checkpoint complete until the Developer verifies the upgrade controls, combined recipe output, and revised baking instructions directly.
+
+**Agent verification, 2026-11-30:** Implemented all eight approved upgrades, compatibility handling, derived ingredient and calorie updates, instruction changes, grouped upgrade callouts, and visible inclusion treatments. Automated coverage includes independent and combined upgrades, yield scaling, inclusion preservation, calorie calculations, instruction ordering, incompatibility handling, callout grouping, and visual-class mapping. `npm test` passes all 50 tests and `npm run build` succeeds.
+
+**Developer verification, 2026-11-30:** Passed keyboard-only navigation, prediction combinations, recipe output, adaptive instructions, invalid cookie-count handling, reset, prediction-dialog close and focus-return behavior, and the Upgrade my recipe feature. The Developer requested a brief descriptive error when someone attempts to adjust vegetable oil while browned butter is selected. Mobile layout and test bakes remain open.
+
+### Phase 5 completion checkpoint — final verification and delivery
+
+**Result:** A stable published version whose documentation distinguishes researched guidance from test-bake evidence and whose final deliverables are complete.
+
+**Open work:**
+
+- Verify the narrow/mobile layout.
+- Complete the thin, control, dense, partial-oil, and full-oil test bakes; revise predictions or instructions if the results conflict with the current guidance.
+- Record peer-review observations and any approved revisions.
+- Complete the Phase 3–5 simplification review and decide which findings to address before delivery.
+- Re-run automated tests and the production build after final revisions, then verify the deployed site directly.
+- Complete `breakdown/breakdown.pdf` and the required `debrief.md`, update the commit log, save the final transcript, and prepare the final repository snapshot.
+
+**Stop condition:** Do not describe the project as fully verified or delivered until the Developer completes the direct checks and the required final artifacts exist.
 
 ### Checkpoint 1 — Project foundation and recipe state
 
@@ -264,6 +283,6 @@ Record what you tested and what happened. For peer testing, note what people did
 
 A project this size invites Agents to pile on code. Redirect them away from bloat, stacked patches, obsolete features, and edge cases that a simpler design or code-structure rule would prevent. At the end of Phases 3, 4, and 5, have the Agent identify these problems, then decide yourself what to change. Record what it found, what you decided and why, and the result. Update the architecture in `spec.md` if the structure changes.
 
-- **Phase 3:** Not started.
-- **Phase 4:** Not started.
-- **Phase 5:** Not started.
+- **Phase 3:** Pending retrospective review of the completed controls, comparison, and prediction rules.
+- **Phase 4:** Pending review of the preview, instructions, measurement, nutrition, and upgrade paths for duplicated or conflicting logic.
+- **Phase 5:** Pending final review after any peer-review revisions.

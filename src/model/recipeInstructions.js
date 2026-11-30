@@ -86,17 +86,32 @@ export function buildRecipeInstructions({
     selected.toffee ? "toffee" : "",
     selected.toastedPecans ? "toasted pecans" : ""
   ].filter(Boolean).join(", ").replace(/, ([^,]*)$/, ", and $1");
-  const steps = [
-    `Heat the oven to ${anchor.temperature}. Line baking sheets with parchment paper.`,
+  const requiresChill = selected.overnightRest || numericOil > 0;
+  const ovenStep = `When ready to bake, heat the oven to ${anchor.temperature}. Line baking sheets with parchment paper.`;
+  const preparationSteps = [
     ...(selected.toastedPecans
       ? ["Toast the pecans until fragrant, let them cool completely, then chop them."]
+      : []),
+    ...(selected.choppedChocolate
+      ? [
+          selected.chocolateBlend
+            ? "Roughly chop the semisweet and bittersweet chocolate into varied pieces."
+            : "Roughly chop the chocolate into varied pieces."
+        ]
+      : []),
+    ...(selected.toffee
+      ? ["Use premade toffee bits, or chop toffee candy into small pieces."]
       : []),
     ...(selected.brownedButter
       ? [
           "Weigh the butter, then cook it in a light-colored pan until the milk solids turn amber and smell nutty. Transfer all the browned bits and fat to a heat-safe bowl.",
           "Let the browned butter cool slightly, weigh it again, and whisk in enough water to restore it to its original butter weight. Cool until no longer hot."
         ]
-      : []),
+      : [])
+  ];
+  const steps = [
+    ...preparationSteps,
+    ...(!requiresChill ? [ovenStep] : []),
     `Whisk the ${dryIngredients} together in a separate bowl.`,
     fatMixingStep(anchor, numericOil, hasCornSyrup, selected.brownedButter),
     "Mix in the egg until evenly incorporated, scraping the bowl as needed.",
@@ -108,14 +123,14 @@ export function buildRecipeInstructions({
         : `Divide the dough into ${count} portions of about ${displayPortionGrams} g each and leave about 2 inches between them.`
   ];
 
-  if (selected.flakySalt) {
-    steps.push("Lightly sprinkle the shaped portions with flaky sea salt before chilling or baking.");
-  }
-
   if (selected.overnightRest) {
     steps.push("Cover and refrigerate the portioned dough for 24 hours so it can hydrate and develop flavor.");
   } else if (numericOil > 0) {
     steps.push("Chill the portioned dough for 30 minutes before baking so the softer dough can firm up.");
+  }
+
+  if (requiresChill) {
+    steps.push(ovenStep);
   }
 
   steps.push(
@@ -123,7 +138,14 @@ export function buildRecipeInstructions({
       ? `Bake for ${anchor.bakeTime}, until thin and richly golden from edge to center.`
       : dense
         ? `Bake for ${anchor.bakeTime}, until golden on the outside but still soft in the center.`
-        : `Bake for ${anchor.bakeTime}, until the edges are golden and the centers are set.`,
+        : `Bake for ${anchor.bakeTime}, until the edges are golden and the centers are set.`
+  );
+
+  if (selected.flakySalt) {
+    steps.push("While the cookies are still warm, lightly sprinkle them with flaky sea salt.");
+  }
+
+  steps.push(
     thin
       ? "Cool on the baking sheet for 5 minutes, then transfer carefully to a rack and cool completely before judging crispness."
       : dense

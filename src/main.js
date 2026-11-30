@@ -205,7 +205,7 @@ app.innerHTML = `
             max="100"
             step="5"
             value="0"
-            aria-describedby="oil-help oil-technique-note"
+            aria-describedby="oil-help oil-technique-note oil-compatibility-error"
           />
           <div class="range-labels" aria-hidden="true">
             <span>0%</span>
@@ -215,6 +215,7 @@ app.innerHTML = `
           <p class="technique-note" id="oil-technique-note" hidden>
             Prediction condition: chill the shaped dough for 30 minutes before baking.
           </p>
+          <p class="field-error" id="oil-compatibility-error" role="status" hidden></p>
         </div>
 
         <div class="control-group">
@@ -286,6 +287,7 @@ const cornSyrupOutput = app.querySelector("#corn-syrup-output");
 const oilControl = app.querySelector("#oil-control");
 const oilOutput = app.querySelector("#oil-output");
 const oilTechniqueNote = app.querySelector("#oil-technique-note");
+const oilCompatibilityError = app.querySelector("#oil-compatibility-error");
 const upgradeControls = [...app.querySelectorAll("[name='recipe-upgrade']")];
 const brownedButterControl = upgradeControls.find(({ value }) => value === "brownedButter");
 const brownButterCompatibility = app.querySelector("#brown-butter-compatibility");
@@ -507,7 +509,13 @@ function updateExperiment(announcement) {
   oilOutput.textContent = `${experiment.oilReplacementPercent}%`;
   const brownedButterSelected = Boolean(experiment.upgrades.brownedButter);
   brownedButterControl.disabled = experiment.oilReplacementPercent > 0;
-  oilControl.disabled = brownedButterSelected;
+  if (brownedButterSelected) {
+    oilControl.setAttribute("aria-disabled", "true");
+  } else {
+    oilControl.removeAttribute("aria-disabled");
+    oilCompatibilityError.hidden = true;
+    oilCompatibilityError.textContent = "";
+  }
   brownButterCompatibility.textContent = brownedButterSelected
     ? "Vegetable-oil replacement is unavailable while browned butter is selected."
     : experiment.oilReplacementPercent > 0
@@ -611,6 +619,14 @@ cornSyrupControl.addEventListener("input", () => {
 });
 
 oilControl.addEventListener("input", () => {
+  if (experiment.upgrades.brownedButter) {
+    oilControl.value = String(experiment.oilReplacementPercent);
+    oilCompatibilityError.textContent =
+      "Vegetable oil can’t be adjusted while browned butter is selected. Remove browned butter first.";
+    oilCompatibilityError.hidden = false;
+    status.textContent = oilCompatibilityError.textContent;
+    return;
+  }
   const oilReplacementPercent = Number(oilControl.value);
   oilTechniqueNote.hidden = oilReplacementPercent === 0;
   experiment = { ...experiment, oilReplacementPercent };
@@ -649,7 +665,10 @@ app.querySelector("#reset-recipe").addEventListener("click", (event) => {
   butterRatioControl.value = "0";
   cornSyrupControl.value = "0";
   oilControl.value = "0";
+  oilControl.removeAttribute("aria-disabled");
   oilTechniqueNote.hidden = true;
+  oilCompatibilityError.hidden = true;
+  oilCompatibilityError.textContent = "";
   yieldControl.value = "24";
   yieldControl.removeAttribute("aria-invalid");
   yieldError.textContent = "";
@@ -657,7 +676,6 @@ app.querySelector("#reset-recipe").addEventListener("click", (event) => {
     upgradeControl.checked = false;
     upgradeControl.disabled = false;
   }
-  oilControl.disabled = false;
   updateExperiment("Recipe reset to the control amounts. Predictions cleared.");
   event.currentTarget.focus();
 });

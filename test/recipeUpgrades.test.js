@@ -89,7 +89,7 @@ test("browned butter and vegetable oil fail as an incompatible combination", () 
 });
 
 test("upgrade instructions include preparation changes and overnight rest supersedes oil chill", () => {
-  const browned = buildRecipeInstructions({
+  const method = buildRecipeInstructions({
     upgrades: {
       brownedButter: true,
       espresso: true,
@@ -100,12 +100,24 @@ test("upgrade instructions include preparation changes and overnight rest supers
       toastedPecans: true,
       overnightRest: true
     }
-  }).steps.join(" ");
+  });
+  const browned = method.steps.join(" ");
   assert.match(browned, /restore it to its original butter weight/);
   assert.match(browned, /espresso powder/);
+  assert.match(browned, /Roughly chop the semisweet and bittersweet chocolate into varied pieces/);
+  assert.match(browned, /premade toffee bits, or chop toffee candy into small pieces/);
   assert.match(browned, /chopped semisweet and bittersweet chocolate, toffee, and toasted pecans/);
-  assert.match(browned, /flaky sea salt/);
+  assert.match(browned, /While the cookies are still warm, lightly sprinkle them with flaky sea salt/);
   assert.match(browned, /24 hours/);
+
+  const indexOf = (pattern) => method.steps.findIndex((step) => pattern.test(step));
+  assert.ok(indexOf(/Toast the pecans/) < indexOf(/Whisk the flour/));
+  assert.ok(indexOf(/Roughly chop/) < indexOf(/fold in/));
+  assert.ok(indexOf(/premade toffee/) < indexOf(/fold in/));
+  assert.ok(indexOf(/24 hours/) < indexOf(/heat the oven/i));
+  assert.ok(indexOf(/heat the oven/i) < indexOf(/Bake for/));
+  assert.ok(indexOf(/Bake for/) < indexOf(/still warm.*flaky sea salt/));
+  assert.ok(indexOf(/still warm.*flaky sea salt/) < indexOf(/Cool on/));
 
   const oilAndRest = buildRecipeInstructions({
     oilReplacementPercent: 25,
@@ -113,6 +125,13 @@ test("upgrade instructions include preparation changes and overnight rest supers
   }).steps.join(" ");
   assert.match(oilAndRest, /24 hours/);
   assert.doesNotMatch(oilAndRest, /30 minutes/);
+});
+
+test("unchilled methods preheat before mixing and omit unused upgrade preparation", () => {
+  const method = buildRecipeInstructions();
+  const text = method.steps.join(" ");
+  assert.match(method.steps[0], /heat the oven/i);
+  assert.doesNotMatch(text, /Roughly chop|premade toffee|flaky sea salt/);
 });
 
 test("calorie estimates include selected edible upgrades", () => {

@@ -707,6 +707,11 @@ button.prediction-callout:focus-visible {
   opacity: 0.58;
 }
 
+input[type="range"][aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
 .upgrade-option input {
   width: 1.15rem;
   height: 1.15rem;
