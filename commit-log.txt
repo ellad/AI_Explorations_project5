@@ -185,3 +185,15 @@ Message:
 Add curated recipe upgrades
 
 -----
+Commit: af53c1722052cfa04f0aa40289e4f922874e9782
+Date: 2026-11-30T15:50:21-06:00
+Message:
+Save upgrade session records
+
+-----
+Commit: df8a020c15c897ed2c3280cdfd5b81378745b333
+Date: 2026-11-30T16:47:10-06:00
+Message:
+Refine recipe upgrades and final testing notes
+
+-----

@@ -158,7 +158,7 @@ The Developer prioritized the following additions after receiving feedback. Plan
 
 **Agent verification, 2026-11-30:** Implemented all eight approved upgrades, compatibility handling, derived ingredient and calorie updates, instruction changes, grouped upgrade callouts, and visible inclusion treatments. Automated coverage includes independent and combined upgrades, yield scaling, inclusion preservation, calorie calculations, instruction ordering, incompatibility handling, callout grouping, and visual-class mapping. `npm test` passes all 50 tests and `npm run build` succeeds.
 
-**Developer verification, 2026-11-30:** Passed keyboard-only navigation, prediction combinations, recipe output, adaptive instructions, invalid cookie-count handling, reset, prediction-dialog close and focus-return behavior, and the Upgrade my recipe feature. The Developer requested a brief descriptive error when someone attempts to adjust vegetable oil while browned butter is selected. Mobile layout and test bakes remain open.
+**Developer verification, 2026-11-30:** Passed keyboard-only navigation, prediction combinations, recipe output, adaptive instructions, invalid cookie-count handling, reset, prediction-dialog close and focus-return behavior, the Upgrade my recipe feature, the browned-butter/oil incompatibility error, and the deployed mobile layout. The planned test bakes remain open.
 
 ### Phase 5 completion checkpoint — final verification and delivery
 
@@ -166,7 +166,6 @@ The Developer prioritized the following additions after receiving feedback. Plan
 
 **Open work:**
 
-- Verify the narrow/mobile layout.
 - Complete the thin, control, dense, partial-oil, and full-oil test bakes; revise predictions or instructions if the results conflict with the current guidance.
 - Record peer-review observations and any approved revisions.
 - Complete the Phase 3–5 simplification review and decide which findings to address before delivery.
