@@ -29,12 +29,12 @@ let measurementUnit = "weight";
 
 app.innerHTML = `
   <header class="hero">
-    <div>
+    <div class="brand-lockup">
       <h1>Half Baked</h1>
       <p class="eyebrow">Experiment before you bake</p>
     </div>
     <p class="intro">
-      Explore how a supported ingredient change may affect a familiar chocolate-chip cookie.
+      A working notebook for testing how small ingredient changes may reshape a familiar chocolate-chip cookie.
     </p>
   </header>
 
