@@ -24,10 +24,10 @@ export function normalizeUpgrades(upgrades = {}) {
   );
 }
 
-export function validateUpgradeCompatibility(upgrades = {}, oilReplacementPercent = 0) {
+export function validateUpgradeCompatibility(upgrades = {}, fatType = "butter") {
   const selected = normalizeUpgrades(upgrades);
-  if (selected.brownedButter && Number(oilReplacementPercent) > 0) {
-    throw new RangeError("Browned butter cannot be combined with vegetable-oil replacement.");
+  if (selected.brownedButter && fatType === "vegetable-oil") {
+    throw new RangeError("Browned butter cannot be combined with the vegetable-oil recipe.");
   }
   return selected;
 }

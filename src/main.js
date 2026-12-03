@@ -21,7 +21,7 @@ let experiment = {
   butterRatio: 0.7687,
   butterCustomized: false,
   cornSyrupPercent: 0,
-  oilReplacementPercent: 0,
+  fatType: "butter",
   cookieCount: 24,
   upgrades: {}
 };
@@ -73,7 +73,7 @@ app.innerHTML = `
           </label>
           <label class="upgrade-option">
             <input type="checkbox" name="recipe-upgrade" value="choppedChocolate">
-            <span><strong>Chopped chocolate</strong><small>Creates varied chocolate shards and softer melted pockets.</small></span>
+            <span><strong>Chopped chocolate</strong><small>Creates softer melted pockets and may allow slightly more spread than morsels.</small></span>
           </label>
           <label class="upgrade-option">
             <input type="checkbox" name="recipe-upgrade" value="chocolateBlend">
@@ -88,7 +88,7 @@ app.innerHTML = `
             <span><strong>Toasted pecans</strong><small>Adds roasted, nutty flavor and crunch. Contains tree nuts.</small></span>
           </label>
         </div>
-        <p class="upgrade-note" id="brown-butter-compatibility">Browned butter and vegetable-oil replacement cannot be selected together.</p>
+        <p class="upgrade-note" id="brown-butter-compatibility">Browned butter and the vegetable-oil recipe cannot be selected together.</p>
         <p class="allergen-note" id="pecan-allergen" role="status" hidden><strong>Allergen note:</strong> This experiment contains tree nuts.</p>
       </section>
     </details>
@@ -169,7 +169,7 @@ app.innerHTML = `
             <span>Control 0.7687</span>
             <span>0.9609</span>
           </div>
-          <p id="butter-ratio-help">Before oil substitution; relative to flour's 1.0.</p>
+          <p id="butter-ratio-help">Used by the butter recipe; relative to flour's 1.0.</p>
         </div>
 
         <div class="control-group">
@@ -194,26 +194,15 @@ app.innerHTML = `
         </div>
 
         <div class="control-group">
-          <div class="control-heading">
-            <label for="oil-control">Vegetable oil</label>
-            <output id="oil-output" for="oil-control">0%</output>
-          </div>
-          <input
-            id="oil-control"
-            type="range"
-            min="0"
-            max="100"
-            step="5"
-            value="0"
-            aria-describedby="oil-help oil-technique-note oil-compatibility-error"
-          />
-          <div class="range-labels" aria-hidden="true">
-            <span>0%</span>
-            <span>100%</span>
-          </div>
-          <p id="oil-help">Replaces butter by equal volume; 0–100%.</p>
+          <div class="control-heading"><span>Recipe fat</span></div>
+          <fieldset class="measurement-toggle fat-toggle" aria-describedby="oil-help oil-technique-note oil-compatibility-error">
+            <legend>Choose recipe fat</legend>
+            <label><input type="radio" name="fat-type" value="butter" checked> Butter</label>
+            <label><input type="radio" name="fat-type" value="vegetable-oil"> Vegetable oil</label>
+          </fieldset>
+          <p id="oil-help">Oil uses a complete butter-free formula at a 0.50 ratio to flour.</p>
           <p class="technique-note" id="oil-technique-note" hidden>
-            Prediction condition: chill the shaped dough for 30 minutes before baking.
+            Test-bake condition: chill the portions until firm; begin checking after 30 minutes.
           </p>
           <p class="field-error" id="oil-compatibility-error" role="status" hidden></p>
         </div>
@@ -255,14 +244,22 @@ app.innerHTML = `
         <h3 class="panel-title">Compare recipes</h3>
         <fieldset class="measurement-toggle">
           <legend>Ingredient units</legend>
-          <label><input type="radio" name="measurement-unit" value="weight" checked> Weight</label>
-          <label><input type="radio" name="measurement-unit" value="volume"> Volume</label>
+          <label><input type="radio" name="output-measurement-unit" data-measurement-unit value="weight" checked> Weight</label>
+          <label><input type="radio" name="output-measurement-unit" data-measurement-unit value="volume"> Volume</label>
         </fieldset>
       </div>
       <div id="calorie-comparison"></div>
       <div class="comparison-wrapper" id="recipe-comparison"></div>
     </div>
     <div id="instructions-panel" role="tabpanel" aria-labelledby="instructions-tab" hidden>
+      <div class="output-heading instruction-heading">
+        <h3 class="panel-title">Method and portioning</h3>
+        <fieldset class="measurement-toggle">
+          <legend>Instruction units</legend>
+          <label><input type="radio" name="instruction-measurement-unit" data-measurement-unit value="weight" checked> Weight</label>
+          <label><input type="radio" name="instruction-measurement-unit" data-measurement-unit value="volume"> Volume</label>
+        </fieldset>
+      </div>
       <div id="recipe-instructions"></div>
     </div>
   </section>
@@ -284,8 +281,7 @@ const textureControl = app.querySelector("#texture-control");
 const textureStatus = app.querySelector("#texture-status");
 const cornSyrupControl = app.querySelector("#corn-syrup-control");
 const cornSyrupOutput = app.querySelector("#corn-syrup-output");
-const oilControl = app.querySelector("#oil-control");
-const oilOutput = app.querySelector("#oil-output");
+const fatTypeControls = [...app.querySelectorAll("[name='fat-type']")];
 const oilTechniqueNote = app.querySelector("#oil-technique-note");
 const oilCompatibilityError = app.querySelector("#oil-compatibility-error");
 const upgradeControls = [...app.querySelectorAll("[name='recipe-upgrade']")];
@@ -379,10 +375,13 @@ function renderCalories(result) {
 }
 
 function renderInstructions(method) {
+  const portionSummary = measurementUnit === "volume"
+    ? "Portion with about 2 tablespoons of dough per cookie, or use a level #24 cookie scoop. Dough density and scoop capacities vary."
+    : `Recommended portion: about ${method.displayPortionGrams} g each. The ingredient amounts in Recipe output are scaled for this method.`;
   instructionsContainer.innerHTML = `
     <p class="section-label">${method.name} method</p>
     <h3 class="panel-title">Bake ${method.cookieCount} cookies</h3>
-    <p class="instruction-summary">Recommended portion: about ${method.displayPortionGrams} g each. The ingredient amounts in Recipe output are scaled for this method.</p>
+    <p class="instruction-summary">${portionSummary}</p>
     <ol class="instruction-list">
       ${method.steps.map((step) => `<li>${step}</li>`).join("")}
     </ol>
@@ -482,7 +481,11 @@ function updateExperiment(announcement) {
   const result = evaluateExperiment(experiment);
   renderComparison(compareExperimentToControl(experiment));
   renderCalories(result);
-  renderInstructions(buildRecipeInstructions(experiment));
+  renderInstructions(buildRecipeInstructions({
+    ...experiment,
+    portionGrams: result.portion.gramsPerCookie,
+    portionDescription: measurementUnit === "volume" ? "about 2 tablespoons each" : undefined
+  }));
   renderWarnings(result.warnings);
   const upgradeGroups = buildUpgradeCalloutGroups(experiment.upgrades);
   currentPredictionGroups = [...result.predictionGroups, ...upgradeGroups];
@@ -490,7 +493,7 @@ function updateExperiment(announcement) {
   const customized =
     experiment.butterCustomized ||
     experiment.cornSyrupPercent !== 0 ||
-    experiment.oilReplacementPercent !== 0 ||
+    experiment.fatType === "vegetable-oil" ||
     Object.values(experiment.upgrades).some(Boolean);
   const positionName =
     experiment.texturePosition < 0
@@ -506,21 +509,24 @@ function updateExperiment(announcement) {
     `Butter ratio ${experiment.butterRatio.toFixed(4)}`
   );
   cornSyrupOutput.textContent = `${experiment.cornSyrupPercent}%`;
-  oilOutput.textContent = `${experiment.oilReplacementPercent}%`;
+  const usesOil = experiment.fatType === "vegetable-oil";
   const brownedButterSelected = Boolean(experiment.upgrades.brownedButter);
-  brownedButterControl.disabled = experiment.oilReplacementPercent > 0;
+  brownedButterControl.disabled = usesOil;
+  butterRatioControl.disabled = usesOil;
   if (brownedButterSelected) {
-    oilControl.setAttribute("aria-disabled", "true");
+    for (const control of fatTypeControls) {
+      if (control.value === "vegetable-oil") control.disabled = true;
+    }
   } else {
-    oilControl.removeAttribute("aria-disabled");
+    for (const control of fatTypeControls) control.disabled = false;
     oilCompatibilityError.hidden = true;
     oilCompatibilityError.textContent = "";
   }
   brownButterCompatibility.textContent = brownedButterSelected
-    ? "Vegetable-oil replacement is unavailable while browned butter is selected."
-    : experiment.oilReplacementPercent > 0
-      ? "Browned butter is unavailable while vegetable-oil replacement is selected."
-      : "Browned butter and vegetable-oil replacement cannot be selected together.";
+    ? "The vegetable-oil recipe is unavailable while browned butter is selected."
+    : usesOil
+      ? "Browned butter is unavailable with the vegetable-oil recipe."
+      : "Browned butter and the vegetable-oil recipe cannot be selected together.";
   pecanAllergen.hidden = !experiment.upgrades.toastedPecans;
   const upgradeTotal = selectedUpgradeCount(experiment.upgrades);
   upgradeCount.textContent = upgradeTotal === 0
@@ -529,10 +535,19 @@ function updateExperiment(announcement) {
   status.textContent = announcement;
 }
 
-for (const unitControl of app.querySelectorAll("[name='measurement-unit']")) {
+for (const unitControl of app.querySelectorAll("[data-measurement-unit]")) {
   unitControl.addEventListener("change", () => {
     measurementUnit = unitControl.value;
+    for (const synchronizedControl of app.querySelectorAll("[data-measurement-unit]")) {
+      synchronizedControl.checked = synchronizedControl.value === measurementUnit;
+    }
+    const result = evaluateExperiment(experiment);
     renderComparison(compareExperimentToControl(experiment));
+    renderInstructions(buildRecipeInstructions({
+      ...experiment,
+      portionGrams: result.portion.gramsPerCookie,
+      portionDescription: measurementUnit === "volume" ? "about 2 tablespoons each" : undefined
+    }));
     status.textContent = `Ingredient amounts shown by ${measurementUnit}.`;
   });
 }
@@ -618,22 +633,17 @@ cornSyrupControl.addEventListener("input", () => {
   );
 });
 
-oilControl.addEventListener("input", () => {
-  if (experiment.upgrades.brownedButter) {
-    oilControl.value = String(experiment.oilReplacementPercent);
-    oilCompatibilityError.textContent =
-      "Vegetable oil can’t be adjusted while browned butter is selected. Remove browned butter first.";
-    oilCompatibilityError.hidden = false;
-    status.textContent = oilCompatibilityError.textContent;
-    return;
-  }
-  const oilReplacementPercent = Number(oilControl.value);
-  oilTechniqueNote.hidden = oilReplacementPercent === 0;
-  experiment = { ...experiment, oilReplacementPercent };
-  updateExperiment(
-    `Vegetable oil replacement updated to ${oilReplacementPercent}% of the butter. Predictions updated.`
-  );
-});
+for (const fatTypeControl of fatTypeControls) {
+  fatTypeControl.addEventListener("change", () => {
+    experiment = { ...experiment, fatType: fatTypeControl.value };
+    oilTechniqueNote.hidden = experiment.fatType === "butter";
+    updateExperiment(
+      experiment.fatType === "vegetable-oil"
+        ? "Vegetable-oil recipe selected. Recipe, portion weight, and predictions updated."
+        : "Butter recipe selected. Recipe, portion weight, and predictions updated."
+    );
+  });
+}
 
 for (const upgradeControl of upgradeControls) {
   upgradeControl.addEventListener("change", () => {
@@ -657,15 +667,18 @@ app.querySelector("#reset-recipe").addEventListener("click", (event) => {
     butterRatio: 0.7687,
     butterCustomized: false,
     cornSyrupPercent: 0,
-    oilReplacementPercent: 0,
+    fatType: "butter",
     cookieCount: 24,
     upgrades: {}
   };
   textureControl.value = "0";
   butterRatioControl.value = "0";
   cornSyrupControl.value = "0";
-  oilControl.value = "0";
-  oilControl.removeAttribute("aria-disabled");
+  for (const fatTypeControl of fatTypeControls) {
+    fatTypeControl.checked = fatTypeControl.value === "butter";
+    fatTypeControl.disabled = false;
+  }
+  butterRatioControl.disabled = false;
   oilTechniqueNote.hidden = true;
   oilCompatibilityError.hidden = true;
   oilCompatibilityError.textContent = "";

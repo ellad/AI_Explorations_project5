@@ -7,7 +7,7 @@ import {
   evaluateExperiment,
   supportedLimits,
   validateCookieCount,
-  validateOilReplacement
+  validateFatType
 } from "../src/model/predictionRules.js";
 
 function amount(result, id) {
@@ -28,7 +28,7 @@ test("recipe comparison marks formula changes but ignores yield-only scaling", (
 test("recipe comparison adds optional substitution rows in stable positions", () => {
   const rows = compareExperimentToControl({
     cornSyrupPercent: 10,
-    oilReplacementPercent: 50
+    fatType: "vegetable-oil"
   });
   const ids = rows.map(({ id }) => id);
   const oil = rows.find(({ id }) => id === "vegetable-oil");
@@ -48,7 +48,7 @@ test("recipe comparison reports signed gram differences and reset-equivalent row
     texturePosition: 0,
     butterRatio: supportedLimits.butterRatio.control,
     cornSyrupPercent: 0,
-    oilReplacementPercent: 0,
+    fatType: "butter",
     cookieCount: 24
   });
 
@@ -138,12 +138,13 @@ test("texture positions outside the grouped range fail explicitly", () => {
   }
 });
 
-test("oil replacement uses the approved equal-volume conversion through full replacement", () => {
-  const result = evaluateExperiment({ oilReplacementPercent: 100 });
-  const originalButterRatio = supportedLimits.butterRatio.control;
+test("vegetable-oil recipe removes butter and uses a 0.50 oil-to-flour ratio", () => {
+  const result = evaluateExperiment({ fatType: "vegetable-oil" });
 
   assert.equal(result.ratios.butter, 0);
-  assert.equal(result.ratios["vegetable-oil"], originalButterRatio * (198 / 226));
+  assert.equal(result.ratios["vegetable-oil"], 0.5);
+  assert.equal(amount(result, "flour"), 294);
+  assert.equal(amount(result, "vegetable-oil"), 147);
   assert.deepEqual(
     result.predictions.filter(({ rule }) => rule === "oil-replacement").map(({ quality, evidence }) => [quality, evidence]),
     [
@@ -153,45 +154,36 @@ test("oil replacement uses the approved equal-volume conversion through full rep
   );
 });
 
-test("oil replacements between 75% and 100% remain supported", () => {
-  const result = evaluateExperiment({ oilReplacementPercent: 80 });
-
-  assert.ok(result.ratios.butter > 0);
-  assert.ok(result.ratios["vegetable-oil"] > 0);
-  assert.equal(result.predictions.filter(({ rule }) => rule === "oil-replacement").length, 2);
-  assert.equal(result.warnings.length, 0);
-});
-
-test("oil validation rejects values that cannot represent a partial replacement", () => {
-  assert.deepEqual(validateOilReplacement("50"), { valid: true, value: 50, message: "" });
-  for (const oilReplacementPercent of [-1, 101, "not a number", ""]) {
-    assert.equal(validateOilReplacement(oilReplacementPercent).valid, false);
-    assert.throws(
-      () => evaluateExperiment({ oilReplacementPercent }),
-      /finite numbers|between 0% and 100%/
-    );
+test("fat validation accepts only the two complete recipe choices", () => {
+  assert.deepEqual(validateFatType("vegetable-oil"), {
+    valid: true,
+    value: "vegetable-oil",
+    message: ""
+  });
+  for (const fatType of ["partial", "", 50]) {
+    assert.equal(validateFatType(fatType).valid, false);
+    assert.throws(() => evaluateExperiment({ fatType }), /butter or vegetable oil/);
   }
 });
 
-test("oil replacement follows grouped butter ratios and scales with yield", () => {
+test("vegetable-oil recipe stays at 0.50 and scales from the fixed flour anchor", () => {
   const twelve = evaluateExperiment({
     texturePosition: 1,
-    oilReplacementPercent: 50,
+    fatType: "vegetable-oil",
     cookieCount: 12
   });
   const twentyFour = evaluateExperiment({
     texturePosition: 1,
-    oilReplacementPercent: 50,
+    fatType: "vegetable-oil",
     cookieCount: 24
   });
 
-  assert.equal(twentyFour.ratios.butter, (1 / 1.6) * 0.5);
-  assert.equal(twentyFour.ratios["vegetable-oil"], (1 / 1.6) * 0.5 * (198 / 226));
-  assert.ok(Math.abs(amount(twelve, "butter") - amount(twentyFour, "butter") / 2) <= 0.051);
-  assert.ok(
-    Math.abs(amount(twelve, "vegetable-oil") - amount(twentyFour, "vegetable-oil") / 2) <=
-      0.051
-  );
+  assert.equal(twentyFour.ratios.butter, 0);
+  assert.equal(twentyFour.ratios["vegetable-oil"], 0.5);
+  assert.equal(amount(twelve, "flour"), 147);
+  assert.equal(amount(twentyFour, "flour"), 294);
+  assert.equal(amount(twelve, "vegetable-oil"), 73.5);
+  assert.equal(amount(twentyFour, "vegetable-oil"), 147);
   const chewyGroup = twentyFour.predictionGroups.find(
     ({ quality }) => quality === "Crisp to chewy"
   );
@@ -199,6 +191,23 @@ test("oil replacement follows grouped butter ratios and scales with yield", () =
     chewyGroup.contributors.some(({ variable }) => variable === "Vegetable oil substitution"),
     true
   );
+});
+
+test("oil and texture combinations do not describe butter that is absent", () => {
+  for (const texturePosition of [-1, 1]) {
+    const result = evaluateExperiment({
+      fatType: "vegetable-oil",
+      texturePosition
+    });
+    const textureText = result.predictions
+      .filter(({ rule }) => rule === "texture-control")
+      .map(({ explanation }) => explanation)
+      .join(" ");
+
+    assert.doesNotMatch(textureText, /more butter|less butter/i);
+    assert.match(textureText, /oil ratio stays fixed/i);
+    assert.match(textureText, /requires a test bake/i);
+  }
 });
 
 test("control ratios reproduce the approved 24-cookie recipe", () => {
@@ -237,8 +246,8 @@ test("supported butter ratios rebalance the formula and produce approved directi
   assert.equal(high.ratios.butter, supportedLimits.butterRatio.maximum);
   assert.equal(low.predictions[0].direction, "Less spread and a thicker cookie");
   assert.equal(high.predictions[0].direction, "More spread and a thinner cookie");
-  assert.equal(Math.round(low.portion.gramsPerCookie), 54);
-  assert.equal(Math.round(high.portion.gramsPerCookie), 54);
+  assert.ok(low.portion.gramsPerCookie < supportedLimits.controlPortionGrams);
+  assert.ok(high.portion.gramsPerCookie > supportedLimits.controlPortionGrams);
 });
 
 test("butter ratios outside either boundary receive only a warning", () => {

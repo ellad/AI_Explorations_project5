@@ -53,9 +53,9 @@ This checkpoint does not add the butter-to-oil substitution, comparison history,
 
 ### Phase 3 butter-to-oil goal
 
-**Status:** Implemented and verified by the Developer on 2026-11-09; oil test-bake validation remains scheduled before final delivery.
+**Status:** Revised on 2026-12-03 after the first oil test bake produced excessive spread; the new formula requires test-bake validation.
 
-Add a keyboard-accessible control for replacing some or all of the current formula's butter with vegetable oil. The control is expressed as the percentage of butter replaced so a home baker can understand the input; the model performs an equal-volume conversion internally. The substitution remains independent from the grouped texture control because oil also changes aeration and handling.
+Provide a keyboard-accessible two-option control for choosing the complete butter recipe or complete vegetable-oil recipe. Do not offer partial replacement. The oil recipe contains no butter and fixes vegetable oil at a `0.50` flour-relative ratio.
 
 This checkpoint does not claim that oil and butter are interchangeable in flavor, creaming behavior, or measured spread.
 
@@ -107,19 +107,18 @@ The User can replace 0–10% of total sugar with corn syrup. Corn syrup replaces
 
 ### Butter-to-vegetable-oil substitution — Phase 3
 
-The User can replace 0–100% of the current formula's butter with vegetable oil. The percentage applies to the butter amount established by the grouped texture control or individual butter-ratio adjustment.
+The User chooses either the butter formula or a complete vegetable-oil formula.
 
-- For a replacement percentage `p`, remaining butter is `current butter × (1 − p)` and vegetable oil is `current butter × p × (198 ÷ 226)`.
-- The `198 ÷ 226`, or approximately `0.88`, conversion preserves equal volume using King Arthur Baking's gram weights for one cup of vegetable oil and the control's one-cup butter weight. King Arthur's chocolate-chip-cookie test substituted fats by equal volume.
-- At 0%, the oil ingredient is omitted and the formula and predictions remain unchanged.
-- From 0–100%, the ingredient list shows butter and vegetable oil separately and preserves their ratios when yield changes.
+- The butter option preserves the current formula.
+- The oil option sets butter to `0` and vegetable oil to `0.50` relative to flour. At the 24-cookie control scale, this is 147 g oil for 294 g flour.
+- Flour remains the fixed `1.0` anchor and scales directly with cookie count. Total dough weight and grams per cookie are recalculated from the selected formula instead of normalizing changed formulas to a predetermined portion weight.
+- Partial butter/oil combinations are not supported.
 - A supported substitution predicts a crisper, less-chewy cookie with **Well supported** evidence because independent King Arthur and Serious Eats tests agree on that direction.
 - It predicts more spread/a thinner cookie with **Likely** evidence based on King Arthur's chocolate-chip-cookie test.
-- Values below 0% or above 100% are invalid. Show a visible inline error, mark the field invalid, and retain the last valid recipe.
-- When oil is nonzero, state that the shaped dough should chill for 30 minutes before baking. The strongest chocolate-chip-cookie evidence used that condition, and the oil dough needed chilling to hold its shape.
+- For the oil recipe, state that the shaped dough should chill until firm and hold its shape, beginning the check after 30 minutes.
 - A full oil replacement removes butter, but the interface must not call the complete recipe dairy-free unless the chocolate morsels are also verified as dairy-free.
-- Changing oil marks the grouped formula as **Customized**. Moving the grouped texture control reapplies its linked ratios but preserves the independent oil percentage, so the formula remains customized while oil is nonzero.
-- Reset returns oil to 0%, restores the full control butter amount, clears oil warnings and errors, and removes oil predictions.
+- Choosing oil marks the grouped formula as **Customized**. Moving the grouped texture control preserves the selected fat formula.
+- Reset returns to the butter recipe and removes oil predictions.
 - Oil effects join the existing prediction card for each quality. Contributor-level evidence remains visible, and opposing supported directions use the approved **Competing effects** presentation.
 
 ### Combined changes
@@ -152,20 +151,19 @@ The grouped control also changes these approved variables:
 
 The grouped control returns the same three qualitative readouts used in Phase 2: spread and thickness, crisp to chewy, and moisture. It shows the contributing ingredient changes and keeps conflicting effects visible rather than combining them into a numeric score.
 
-Flour remains the fixed `1.0` formula reference and the grouped control changes the butter ratio to produce the flour-to-butter reference points. As in Phase 2, displayed gram weights are normalized across the selected yield's target dough weight, so the output weights may all change while the formula relationships remain fixed.
+Flour remains the fixed `1.0` formula reference and the grouped control changes the butter ratio to produce the flour-to-butter reference points. Displayed gram weights scale from the 24-cookie flour anchor rather than being normalized to a predetermined dough weight.
 
 ### Yield and portion estimate
 
-The approved control recipe establishes a default yield of 24 cookies and an internal portion target of 1292 ÷ 24, or about 53.8 g of dough per cookie. Choosing a yield scales the entire recipe to maintain that estimated portion size.
+The approved control recipe establishes a default yield of 24 cookies. Choosing another yield scales flour and every other ingredient by `cookie count ÷ 24`. Each selected formula's total dough weight determines its grams per cookie.
 
 - The default yield is 24 cookies.
 - The User can enter a positive whole-number cookie count.
-- Target dough weight is the chosen cookie count multiplied by the control's approximately 53.8 g portion weight.
-- The system normalizes the current ratios across that target dough weight, so every ingredient amount scales and the selected ratios remain unchanged.
+- Control flour is 294 g at 24 cookies and scales directly with cookie count; all other ingredients follow their flour-relative ratios.
+- Formula changes may change grams per cookie because they add or remove ingredient weight while preserving the requested cookie count.
 - At the control formula and a yield of 24, the interface reports approximately 54 g of dough per cookie.
 - Clearly describe the result as an estimate because ingredient loss and measurement variation can change the actual dough weight.
-- Instruct the User to portion with a level #24 cookie scoop onto a parchment-lined baking sheet. Treat this as the standard preparation method, not an exact conversion between scoop volume and dough weight.
-- Keep grams as the calculation source of truth; do not claim that every #24 scoop holds the estimated gram amount without direct measurement.
+- Keep grams as the calculation source of truth; do not claim a universal scoop-volume conversion.
 - Changing only the yield scales every ingredient by the same factor and does not change any texture prediction.
 
 ### Control-versus-experiment comparison — Phase 3
@@ -209,11 +207,11 @@ The table has one row per ingredient and three data columns: **Control**, **Expe
 
 - Butter ratio uses the same 21-position piecewise scale as the grouped texture control. It includes the exact control ratio at the center, runs from `0.6250` on the left to `0.9609` on the right, and maps every grouped-texture position to the same butter ratio. The interface range is narrower than the model's lower supported boundary so synchronization remains exact. Steps are intentionally not described as uniform percentages because each side interpolates between different researched reference points.
 - Corn syrup uses a `0–10%` range with `1%` steps.
-- Vegetable oil uses a `0–100%` range with `5%` steps.
-- Each control shows its current numeric value in a persistent text output that updates with the range.
+- Recipe fat uses a two-option radio control: **Butter** or **Vegetable oil**.
+- Each numeric range shows its current value in a persistent text output.
 - Each track has concise endpoint labels; values and limits are not communicated by position or color alone.
 - Arrow keys operate every range using its defined step, and each range retains a visible focus indicator.
-- The established teal range styling is reused for all four sliders.
+- The established control styling is reused for the ranges and fat choice.
 - Moving the grouped texture control updates the butter-ratio slider and its text output to the mapped ratio.
 - Moving the individual butter-ratio slider marks the grouped formula as **Customized**.
 - Corn syrup and oil remain independent and continue to mark the formula as **Customized** when nonzero.
@@ -241,12 +239,16 @@ The interface uses a central illustrated cookie to make the current qualitative 
 
 The recipe result card has two keyboard-accessible tabs: **Recipe output** and **Baking instructions**. Recipe output retains the control-versus-experiment ratios and scaled ingredient weights. Baking instructions shows a complete method derived from the same experiment state. Changing a control updates both panels without changing the selected tab.
 
-- The User's cookie count remains the yield input. Each instruction recipe supplies an internal recommended portion weight used to calculate the total dough required for that count; portion guidance appears only in Baking instructions, not in Recipe output.
-- Baking instructions round the displayed recommended portion to the nearest `0.5 g`; scaling calculations retain the anchor's full internal precision.
-- The nearest researched recipe anchor supplies the method: positions `-1.0` through `-0.5` use thin-and-crispy guidance and approximately 25 g portions; `-0.4` through `0.4` use the control method and the exact internal `1292 ÷ 24` portion; `0.5` through `1.0` use dense-and-chewy guidance and approximately 125 g portions.
-- Recipe output compares the same requested cookie count. Because recipe styles use different recommended portions, control and experiment columns may represent different total dough weights. **Changed** and **Same ratio** continue to describe flour-relative formula ratios; signed gram differences include both formula and recipe-size effects.
+- The User's cookie count remains the yield input. Flour and all ingredient weights scale from the 24-cookie formula by `cookie count ÷ 24`.
+- The selected formula's total dough weight determines grams per cookie. Baking instructions round the calculated portion to the nearest `0.5 g`.
+- Recipe output and Baking instructions each provide synchronized **Weight / Volume** controls. Changing either control updates both tabs and persists while the User switches views or changes the formula.
+- In Weight mode, Baking instructions show the calculated grams per cookie. In Volume mode, the summary and portioning step use approximately 2 tablespoons of dough per cookie and identify a level #24 cookie scoop as an alternative. State that dough density and scoop capacity vary; do not claim that two tablespoons or every #24 scoop equals the calculated gram weight.
+- The nearest researched recipe anchor supplies a portion-aware method. Thin formulas bake at 350°F with at least 4 inches of spacing and no more than six portions on a standard half-sheet pan. Control formulas bake at 375°F. Dense formulas bake lower and slower at 350°F; the current approximately 49 g dense portions use 13–16 minutes as unverified test-bake guidance.
+- Recipe output compares the same requested cookie count. **Changed** and **Same ratio** describe flour-relative formula ratios; signed gram differences reflect formula changes at the shared yield.
 - Instructions cover pan preparation, mixing, portioning, shaping, spacing, chilling, oven temperature, timing, doneness, and cooling. They are paraphrased Half Baked methods informed by the sources in `research.md`, not copies or claims to reproduce Tate's or Levain Bakery formulas.
-- Corn syrup is incorporated with the sugars. For partial oil replacement, the softened butter, oil, and sugars are beaten together only until combined; full oil replaces creaming language. Any nonzero oil replacement adds a 30-minute chill after portioning.
+- Instruction order follows the selected technique. Unchilled recipes preheat and prepare pans, establish the wet mixture, add egg, whisk dry ingredients in a separate bowl, combine, portion, bake, and cool. Chilled recipes establish wet and dry mixtures, combine and portion the dough, complete the chill, and only then preheat and prepare pans. Ingredient preparation such as browning butter, toasting pecans, and chopping chocolate occurs before mixing.
+- Corn syrup is incorporated with the sugars. The oil recipe replaces creaming language, adds a condition-based chill after portioning, and uses oil-specific texture explanations when combined with the texture control.
+- Chopped-chocolate guidance notes that it melts more readily than morsels and may permit slightly more spread.
 - The interface states that these combined methods require direct test-bake verification. Do not present the timing or outcome as guaranteed.
 - Tabs support click, `Tab`, Left Arrow, and Right Arrow operation with correct tab and tabpanel semantics. Both views remain usable at narrow widths without horizontal page scrolling.
 

@@ -18,7 +18,7 @@ This study tests the experience of using Half Baked and whether its predictions 
 - Confirm allergies and dietary restrictions with each participant before assigning a test.
 - Participants should not taste dough containing raw egg or cookies they consider underbaked or unsafe.
 
-If only two people participate, assign Testers 1 and 2. If a third person participates, assign Tester 3. A full-oil test is optional if someone has additional time; the partial-oil test has priority because its outcome is less directly supported by the published evidence.
+If only two people participate, assign Testers 1 and 2. If a third person participates, assign Tester 3 to the revised full-oil formula.
 
 ## What participants should record
 
@@ -126,18 +126,18 @@ Make a batch with the texture slider moved toward **dense and chewy**. Compare t
     - **Question:** Would you feel confident using Half Baked for another experiment? Why or why not?
 14. One photo of the finished cookies is optional, but appreciated.
 
-## Tester 3 — Partial vegetable-oil replacement
+## Tester 3 — Vegetable-oil recipe
 
 ### Assignment
 
-Make a batch that replaces **50% of the butter with vegetable oil**. Compare the result with what you would expect from a classic Toll House–style chocolate-chip cookie. This test checks whether the site's partial-oil prediction seems plausible and whether its special mixing and chilling instructions are usable.
+Make the complete **Vegetable oil** recipe. Compare the result with what you would expect from a classic Toll House–style chocolate-chip cookie. This test checks whether the revised `0.50` oil-to-flour formula controls spread and whether its special mixing and chilling instructions are usable.
 
 ### Before baking
 
 1. Open Half Baked and look over the page before changing anything. Leave the texture slider at the control midpoint.
    - **Question:** What did you first think the website would help you do?
    - **Question:** Was it clear where to begin? If not, what did you expect to see or do first?
-2. Set vegetable-oil replacement to **50%**.
+2. Choose **Vegetable oil** under Recipe fat.
    - **Question:** How easy or difficult was it to find and change the vegetable-oil setting?
    - **Question:** Was there anything on the page that you did not notice at first?
 3. Choose any cookie yield you would like to make and choose either weight or volume measurements.
@@ -156,8 +156,8 @@ Make a batch that replaces **50% of the butter with vegetable oil**. Compare the
 
 ### Baking
 
-8. Prepare the experiment batch using the displayed ingredients and the partial-oil mixing method.
-9. Chill the shaped dough for 30 minutes as directed.
+8. Prepare the experiment batch using the displayed ingredients and oil mixing method.
+9. Chill the shaped dough until the portions are firm and hold their shape, beginning the check after 30 minutes.
 10. Record any substitutions or changes you made to the ingredients, method, temperature, or timing.
 11. Bake the cookies and record the actual bake time.
 12. Let the cookies cool completely before evaluating them.

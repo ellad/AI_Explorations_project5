@@ -19,8 +19,8 @@ const recipeAnchors = Object.freeze({
     id: "dense",
     name: "Dense and chewy",
     portionGrams: 125,
-    temperature: "375°F",
-    bakeTime: "15–18 minutes"
+    temperature: "350°F",
+    bakeTime: "13–16 minutes"
   })
 });
 
@@ -34,18 +34,15 @@ export function getRecipeAnchor(texturePosition = 0) {
   return recipeAnchors.control;
 }
 
-function fatMixingStep(anchor, oilReplacementPercent, hasCornSyrup, brownedButter) {
+function fatMixingStep(anchor, fatType, hasCornSyrup, brownedButter) {
   const sugarAdditions = hasCornSyrup
     ? "the sugars, corn syrup, and vanilla"
     : "the sugars and vanilla";
   if (brownedButter) {
     return `Whisk the cooled, rehydrated browned butter with ${sugarAdditions} until evenly combined; browned butter cannot be creamed like softened butter.`;
   }
-  if (oilReplacementPercent === 100) {
+  if (fatType === "vegetable-oil") {
     return `Mix the vegetable oil with ${sugarAdditions} until evenly combined. Liquid oil cannot be creamed like butter.`;
-  }
-  if (oilReplacementPercent > 0) {
-    return `Beat the softened butter and vegetable oil with ${sugarAdditions} until evenly combined.`;
   }
   if (anchor.id === "thin") {
     return `Briefly beat the softened butter with ${sugarAdditions} just until combined; avoid adding excess air.`;
@@ -59,16 +56,20 @@ function fatMixingStep(anchor, oilReplacementPercent, hasCornSyrup, brownedButte
 export function buildRecipeInstructions({
   texturePosition = 0,
   cornSyrupPercent = 0,
-  oilReplacementPercent = 0,
+  fatType = "butter",
   cookieCount = 24,
+  portionGrams,
+  portionDescription,
   upgrades = {}
 } = {}) {
   const anchor = getRecipeAnchor(texturePosition);
-  const numericOil = Number(oilReplacementPercent);
-  const selected = validateUpgradeCompatibility(upgrades, numericOil);
+  const usesOil = fatType === "vegetable-oil";
+  const selected = validateUpgradeCompatibility(upgrades, fatType);
   const hasCornSyrup = Number(cornSyrupPercent) > 0;
   const count = Number(cookieCount);
-  const displayPortionGrams = Math.round(anchor.portionGrams * 2) / 2;
+  const resolvedPortionGrams = portionGrams ?? anchor.portionGrams;
+  const displayPortionGrams = Math.round(resolvedPortionGrams * 2) / 2;
+  const portionAmount = portionDescription ?? `about ${displayPortionGrams} g each`;
   const thin = anchor.id === "thin";
   const dense = anchor.id === "dense";
   const dryIngredients = selected.espresso
@@ -86,8 +87,8 @@ export function buildRecipeInstructions({
     selected.toffee ? "toffee" : "",
     selected.toastedPecans ? "toasted pecans" : ""
   ].filter(Boolean).join(", ").replace(/, ([^,]*)$/, ", and $1");
-  const requiresChill = selected.overnightRest || numericOil > 0;
-  const ovenStep = `When ready to bake, heat the oven to ${anchor.temperature}. Line baking sheets with parchment paper.`;
+  const requiresChill = selected.overnightRest || usesOil;
+  const ovenStep = `Heat the oven to ${anchor.temperature}. Line baking sheets with parchment paper.`;
   const preparationSteps = [
     ...(selected.toastedPecans
       ? ["Toast the pecans until fragrant, let them cool completely, then chop them."]
@@ -95,8 +96,8 @@ export function buildRecipeInstructions({
     ...(selected.choppedChocolate
       ? [
           selected.chocolateBlend
-            ? "Roughly chop the semisweet and bittersweet chocolate into varied pieces."
-            : "Roughly chop the chocolate into varied pieces."
+            ? "Roughly chop the semisweet and bittersweet chocolate into varied pieces. Chopped chocolate melts more readily than morsels and may allow slightly more spread."
+            : "Roughly chop the chocolate into varied pieces. Chopped chocolate melts more readily than morsels and may allow slightly more spread."
         ]
       : []),
     ...(selected.toffee
@@ -112,21 +113,21 @@ export function buildRecipeInstructions({
   const steps = [
     ...preparationSteps,
     ...(!requiresChill ? [ovenStep] : []),
-    `Whisk the ${dryIngredients} together in a separate bowl.`,
-    fatMixingStep(anchor, numericOil, hasCornSyrup, selected.brownedButter),
+    fatMixingStep(anchor, fatType, hasCornSyrup, selected.brownedButter),
     "Mix in the egg until evenly incorporated, scraping the bowl as needed.",
+    `Whisk the ${dryIngredients} together in a separate bowl.`,
     `Add the dry ingredients and mix ${thin ? "only" : "just"} until no dry flour remains, then fold in the ${inclusions}.`,
     thin
-      ? `Divide the dough into ${count} portions of about ${displayPortionGrams} g each. Shape into low rounds and leave about 3 inches between them.`
+      ? `Divide the dough into ${count} portions of ${portionAmount}. Shape into low rounds, leave at least 4 inches between them, and bake no more than 6 on a standard half-sheet pan because this formula spreads substantially.`
       : dense
-        ? `Divide the dough into ${count} tall, rustic portions of about ${displayPortionGrams} g each. Do not flatten them; leave about 3 inches between portions.`
-        : `Divide the dough into ${count} portions of about ${displayPortionGrams} g each and leave about 2 inches between them.`
+        ? `Divide the dough into ${count} tall, rustic portions of ${portionAmount}. Do not flatten them; leave about 3 inches between portions.`
+        : `Divide the dough into ${count} portions of ${portionAmount} and leave about 2 inches between them.`
   ];
 
   if (selected.overnightRest) {
     steps.push("Cover and refrigerate the portioned dough for 24 hours so it can hydrate and develop flavor.");
-  } else if (numericOil > 0) {
-    steps.push("Chill the portioned dough for 30 minutes before baking so the softer dough can firm up.");
+  } else if (usesOil) {
+    steps.push("Chill the portioned dough until the portions are firm and hold their shape, checking after 30 minutes.");
   }
 
   if (requiresChill) {
@@ -137,7 +138,7 @@ export function buildRecipeInstructions({
     thin
       ? `Bake for ${anchor.bakeTime}, until thin and richly golden from edge to center.`
       : dense
-        ? `Bake for ${anchor.bakeTime}, until golden on the outside but still soft in the center.`
+        ? `Bake for ${anchor.bakeTime} as test-bake guidance, until the edges are set and lightly browned but the centers are still soft.`
         : `Bake for ${anchor.bakeTime}, until the edges are golden and the centers are set.`
   );
 
@@ -149,7 +150,7 @@ export function buildRecipeInstructions({
     thin
       ? "Cool on the baking sheet for 5 minutes, then transfer carefully to a rack and cool completely before judging crispness."
       : dense
-        ? "Cool on the baking sheet for at least 10 minutes so the large cookies can finish setting."
+        ? "Cool on the baking sheet for at least 10 minutes so the soft centers can finish setting."
         : "Cool on the baking sheet for 2 minutes, then transfer to a rack to cool completely."
   );
 
@@ -157,7 +158,7 @@ export function buildRecipeInstructions({
     ...anchor,
     displayPortionGrams,
     cookieCount: count,
-    totalDoughGrams: anchor.portionGrams * count,
+    totalDoughGrams: resolvedPortionGrams * count,
     steps,
     note:
       "This researched Half Baked method combines published recipe patterns and still requires direct test-bake verification."

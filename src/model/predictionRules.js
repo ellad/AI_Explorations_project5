@@ -13,7 +13,7 @@ export const supportedLimits = Object.freeze({
   butterRatio: Object.freeze({ minimum: 0.5765, control: 0.7687, maximum: 0.9609 }),
   texturePosition: Object.freeze({ crispy: -1, control: 0, dense: 1 }),
   cornSyrupPercent: Object.freeze({ minimum: 0, maximum: 10 }),
-  oilReplacementPercent: Object.freeze({ minimum: 0, maximum: 100 }),
+  fatTypes: Object.freeze(["butter", "vegetable-oil"]),
   controlCookieCount: CONTROL_COOKIE_COUNT,
   controlPortionGrams: CONTROL_DOUGH_GRAMS / CONTROL_COOKIE_COUNT
 });
@@ -23,7 +23,7 @@ const CONTROL_BROWN_SHARE = 165 / 315;
 const CONTROL_EGG_RATIO = 100 / CONTROL_FLOUR_GRAMS;
 const CONTROL_SODA_RATIO = 6 / CONTROL_FLOUR_GRAMS;
 const DENSE_BUTTER_RATIO = 1 / 1.6;
-const OIL_TO_BUTTER_WEIGHT_RATIO = 198 / 226;
+const OIL_TO_FLOUR_RATIO = 0.5;
 
 export function validateCookieCount(cookieCount) {
   const numericCookieCount = Number(cookieCount);
@@ -38,17 +38,11 @@ export function validateCookieCount(cookieCount) {
   return { valid: true, value: numericCookieCount, message: "" };
 }
 
-export function validateOilReplacement(oilReplacementPercent) {
-  if (String(oilReplacementPercent).trim() === "") {
-    return { valid: false, message: "Oil replacement must be between 0% and 100%." };
+export function validateFatType(fatType) {
+  if (!supportedLimits.fatTypes.includes(fatType)) {
+    return { valid: false, message: "Fat type must be butter or vegetable oil." };
   }
-  const numericPercent = Number(oilReplacementPercent);
-
-  if (!Number.isFinite(numericPercent) || numericPercent < 0 || numericPercent > 100) {
-    return { valid: false, message: "Oil replacement must be between 0% and 100%." };
-  }
-
-  return { valid: true, value: numericPercent, message: "" };
+  return { valid: true, value: fatType, message: "" };
 }
 
 const controlRatios = Object.freeze(
@@ -116,9 +110,10 @@ export function butterRatioFromSliderPosition(sliderPosition = 0) {
   return buildTextureRatios(-Number(sliderPosition)).butter;
 }
 
-function evaluateTexturePosition(texturePosition) {
+function evaluateTexturePosition(texturePosition, fatType = "butter") {
   if (texturePosition === 0) return [];
   const crispy = texturePosition < 0;
+  const usesOil = fatType === "vegetable-oil";
 
   return [
     prediction(
@@ -127,9 +122,13 @@ function evaluateTexturePosition(texturePosition) {
       crispy ? "More spread and a thinner cookie" : "Less spread and a thicker cookie",
       crispy ? "increase-spread" : "decrease-spread",
       confidence.WELL_SUPPORTED,
-      crispy
-        ? "More butter and sugar relative to flour make the grouped formula more likely to spread."
-        : "Less butter and sugar relative to flour leave more structure in the grouped formula and limit spreading."
+      usesOil
+        ? crispy
+          ? "The oil ratio stays fixed while more sugar relative to flour makes the grouped formula more likely to spread; this combination still requires a test bake."
+          : "The oil ratio stays fixed while less sugar relative to flour leaves more structure and is likely to limit spread; this combination still requires a test bake."
+        : crispy
+          ? "More butter and sugar relative to flour make the grouped formula more likely to spread."
+          : "Less butter and sugar relative to flour leave more structure in the grouped formula and limit spreading."
     ),
     prediction(
       "texture-control",
@@ -241,8 +240,8 @@ function evaluateCornSyrup(cornSyrupPercent) {
   };
 }
 
-function evaluateOilReplacement(oilReplacementPercent) {
-  if (oilReplacementPercent === 0) return { predictions: [], warnings: [] };
+function evaluateOilRecipe(fatType) {
+  if (fatType === "butter") return { predictions: [], warnings: [] };
 
   return {
     predictions: [
@@ -260,33 +259,31 @@ function evaluateOilReplacement(oilReplacementPercent) {
         "More spread and a thinner cookie",
         "increase-spread",
         confidence.LIKELY,
-        "A chocolate-chip-cookie test found that equal-volume liquid oil produced the most spread of the fats tested after a 30-minute chill."
+        "Purpose-built oil cookie recipes use less oil relative to flour than an equal-volume butter substitution. This 0.50 oil-to-flour formula still requires direct test-bake verification."
       )
     ],
     warnings: []
   };
 }
 
-function buildRatios(butterRatio, cornSyrupPercent, texturePosition, oilReplacementPercent) {
+function buildRatios(butterRatio, cornSyrupPercent, texturePosition, fatType) {
   const textureRatios = buildTextureRatios(texturePosition);
   const totalSugarRatio = textureRatios["granulated-sugar"] + textureRatios["brown-sugar"];
   const cornSyrupRatio = totalSugarRatio * (cornSyrupPercent / 100);
-  const oilShare = oilReplacementPercent / 100;
+  const usesOil = fatType === "vegetable-oil";
 
   return {
     ...controlRatios,
     ...textureRatios,
-    butter: butterRatio * (1 - oilShare),
-    "vegetable-oil": butterRatio * oilShare * OIL_TO_BUTTER_WEIGHT_RATIO,
+    butter: usesOil ? 0 : butterRatio,
+    "vegetable-oil": usesOil ? OIL_TO_FLOUR_RATIO : 0,
     "granulated-sugar": textureRatios["granulated-sugar"] - cornSyrupRatio,
     "corn-syrup": cornSyrupRatio
   };
 }
 
-function buildScaledRecipe(ratios, cookieCount, portionGrams) {
-  const targetDoughGrams = portionGrams * cookieCount;
-  const ratioTotal = Object.values(ratios).reduce((total, ratio) => total + ratio, 0);
-  const gramsPerRatioUnit = targetDoughGrams / ratioTotal;
+function buildScaledRecipe(ratios, cookieCount) {
+  const gramsPerRatioUnit = CONTROL_FLOUR_GRAMS * (cookieCount / CONTROL_COOKIE_COUNT);
   const ingredientNames = Object.fromEntries(
     controlRecipe.ingredients.map((ingredient) => [ingredient.id, ingredient.name])
   );
@@ -391,19 +388,18 @@ export function evaluateExperiment({
   butterRatio,
   butterCustomized = false,
   cornSyrupPercent = 0,
-  oilReplacementPercent = 0,
+  fatType = "butter",
   cookieCount = CONTROL_COOKIE_COUNT,
   texturePosition = supportedLimits.texturePosition.control,
   upgrades = {}
 } = {}) {
-  const oilValidation = validateOilReplacement(oilReplacementPercent);
-  if (!oilValidation.valid) {
-    throw new RangeError(oilValidation.message);
+  const fatTypeValidation = validateFatType(fatType);
+  if (!fatTypeValidation.valid) {
+    throw new RangeError(fatTypeValidation.message);
   }
 
   const numericCornSyrupPercent = Number(cornSyrupPercent);
-  const numericOilReplacementPercent = Number(oilReplacementPercent);
-  const selectedUpgrades = validateUpgradeCompatibility(upgrades, numericOilReplacementPercent);
+  const selectedUpgrades = validateUpgradeCompatibility(upgrades, fatType);
   const numericCookieCount = Number(cookieCount);
   const numericTexturePosition = Number(texturePosition);
   const mappedButterRatio = buildTextureRatios(numericTexturePosition).butter;
@@ -412,7 +408,6 @@ export function evaluateExperiment({
   if (
     !Number.isFinite(numericButterRatio) ||
     !Number.isFinite(numericCornSyrupPercent) ||
-    !Number.isFinite(numericOilReplacementPercent) ||
     !Number.isFinite(numericCookieCount) ||
     !Number.isFinite(numericTexturePosition)
   ) {
@@ -428,10 +423,10 @@ export function evaluateExperiment({
     numericButterRatio,
     numericCornSyrupPercent,
     numericTexturePosition,
-    numericOilReplacementPercent
+    fatType
   );
   const recipeAnchor = getRecipeAnchor(numericTexturePosition);
-  const baseRecipe = buildScaledRecipe(ratios, numericCookieCount, recipeAnchor.portionGrams);
+  const baseRecipe = buildScaledRecipe(ratios, numericCookieCount);
   const recipe = applyRecipeUpgrades(baseRecipe, selectedUpgrades);
   const displayRatios = { ...ratios };
   if (selectedUpgrades.toffee) {
@@ -455,10 +450,12 @@ export function evaluateExperiment({
   );
   const butterResult = evaluateButterRatio(numericButterRatio);
   const cornSyrupResult = evaluateCornSyrup(numericCornSyrupPercent);
-  const oilResult = evaluateOilReplacement(numericOilReplacementPercent);
-  const texturePredictions = evaluateTexturePosition(numericTexturePosition);
+  const oilResult = evaluateOilRecipe(fatType);
+  const texturePredictions = evaluateTexturePosition(numericTexturePosition, fatType);
   const predictions = [
-    ...(numericTexturePosition === 0 || butterCustomized ? butterResult.predictions : []),
+    ...(fatType === "butter" && (numericTexturePosition === 0 || butterCustomized)
+      ? butterResult.predictions
+      : []),
     ...texturePredictions,
     ...cornSyrupResult.predictions,
     ...oilResult.predictions
@@ -480,7 +477,11 @@ export function evaluateExperiment({
     predictions,
     conflicts,
     predictionGroups: groupPredictions(predictions, conflicts),
-    warnings: [...butterResult.warnings, ...cornSyrupResult.warnings, ...oilResult.warnings]
+    warnings: [
+      ...(fatType === "butter" ? butterResult.warnings : []),
+      ...cornSyrupResult.warnings,
+      ...oilResult.warnings
+    ]
   };
 }
 

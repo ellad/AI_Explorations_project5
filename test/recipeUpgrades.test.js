@@ -79,11 +79,11 @@ test("chocolate blend evenly splits the remaining chocolate in every inclusion c
 
 test("browned butter and vegetable oil fail as an incompatible combination", () => {
   assert.throws(
-    () => evaluateExperiment({ oilReplacementPercent: 5, upgrades: { brownedButter: true } }),
+    () => evaluateExperiment({ fatType: "vegetable-oil", upgrades: { brownedButter: true } }),
     /cannot be combined/
   );
   assert.throws(
-    () => buildRecipeInstructions({ oilReplacementPercent: 5, upgrades: { brownedButter: true } }),
+    () => buildRecipeInstructions({ fatType: "vegetable-oil", upgrades: { brownedButter: true } }),
     /cannot be combined/
   );
 });
@@ -120,7 +120,7 @@ test("upgrade instructions include preparation changes and overnight rest supers
   assert.ok(indexOf(/still warm.*flaky sea salt/) < indexOf(/Cool on/));
 
   const oilAndRest = buildRecipeInstructions({
-    oilReplacementPercent: 25,
+    fatType: "vegetable-oil",
     upgrades: { overnightRest: true }
   }).steps.join(" ");
   assert.match(oilAndRest, /24 hours/);
