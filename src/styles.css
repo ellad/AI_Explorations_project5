@@ -806,10 +806,15 @@ input[aria-invalid="true"]:focus-visible {
 }
 
 .measurement-toggle {
-  display: flex;
-  gap: 0;
   margin: 0;
   padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
+.toggle-options {
+  display: flex;
+  gap: 0;
   border: 1px solid #927d6d;
   border-radius: 999px;
   overflow: hidden;
@@ -837,6 +842,15 @@ input[aria-invalid="true"]:focus-visible {
 
 .measurement-toggle input {
   position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
   opacity: 0;
 }
 
@@ -1420,13 +1434,18 @@ h2 {
   box-shadow: 5px 6px 0 rgb(72 61 50 / 10%);
 }
 
-.cookie-preview {
+.cookie-preview,
+.recipe-card {
   position: relative;
-  padding: clamp(1.3rem, 4vw, 2.6rem);
   overflow: visible;
 }
 
-.cookie-preview::before {
+.cookie-preview {
+  padding: clamp(1.3rem, 4vw, 2.6rem);
+}
+
+.cookie-preview::before,
+.recipe-card::before {
   position: absolute;
   top: -12px;
   left: 8%;
@@ -1693,7 +1712,7 @@ button.prediction-callout:hover {
   border-bottom-color: var(--tomato);
 }
 
-.measurement-toggle {
+.toggle-options {
   border-color: var(--ink);
   border-radius: 2px;
 }

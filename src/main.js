@@ -197,8 +197,10 @@ app.innerHTML = `
           <div class="control-heading"><span>Recipe fat</span></div>
           <fieldset class="measurement-toggle fat-toggle" aria-describedby="oil-help oil-technique-note oil-compatibility-error">
             <legend>Choose recipe fat</legend>
-            <label><input type="radio" name="fat-type" value="butter" checked> Butter</label>
-            <label><input type="radio" name="fat-type" value="vegetable-oil"> Vegetable oil</label>
+            <div class="toggle-options">
+              <label><input type="radio" name="fat-type" value="butter" checked> Butter</label>
+              <label><input type="radio" name="fat-type" value="vegetable-oil"> Vegetable oil</label>
+            </div>
           </fieldset>
           <p id="oil-help">Oil uses a complete butter-free formula at a 0.50 ratio to flour.</p>
           <p class="technique-note" id="oil-technique-note" hidden>
@@ -244,8 +246,10 @@ app.innerHTML = `
         <h3 class="panel-title">Compare recipes</h3>
         <fieldset class="measurement-toggle">
           <legend>Ingredient units</legend>
-          <label><input type="radio" name="output-measurement-unit" data-measurement-unit value="weight" checked> Weight</label>
-          <label><input type="radio" name="output-measurement-unit" data-measurement-unit value="volume"> Volume</label>
+          <div class="toggle-options">
+            <label><input type="radio" name="output-measurement-unit" data-measurement-unit value="weight" checked> Weight</label>
+            <label><input type="radio" name="output-measurement-unit" data-measurement-unit value="volume"> Volume</label>
+          </div>
         </fieldset>
       </div>
       <div id="calorie-comparison"></div>
@@ -256,8 +260,10 @@ app.innerHTML = `
         <h3 class="panel-title">Method and portioning</h3>
         <fieldset class="measurement-toggle">
           <legend>Instruction units</legend>
-          <label><input type="radio" name="instruction-measurement-unit" data-measurement-unit value="weight" checked> Weight</label>
-          <label><input type="radio" name="instruction-measurement-unit" data-measurement-unit value="volume"> Volume</label>
+          <div class="toggle-options">
+            <label><input type="radio" name="instruction-measurement-unit" data-measurement-unit value="weight" checked> Weight</label>
+            <label><input type="radio" name="instruction-measurement-unit" data-measurement-unit value="volume"> Volume</label>
+          </div>
         </fieldset>
       </div>
       <div id="recipe-instructions"></div>
