@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Half Baked — Project Breakdown</title>
+  <style>
+    @page { size: Letter; margin: 0; }
+    * { box-sizing: border-box; }
+    :root { --paper:#f3ecdc; --cream:#fffaf0; --ink:#2d2925; --muted:#6b6259; --red:#b7472d; --teal:#486f73; --gold:#d7b85b; --rule:#a99a83; }
+    html, body { margin:0; padding:0; background:#ccc; color:var(--ink); font-family:Avenir, "Avenir Next", "Segoe UI", sans-serif; }
+    .page { position:relative; width:8.5in; height:11in; margin:0 auto; padding:.62in .68in .58in; overflow:hidden; background:var(--paper); page-break-after:always; }
+    .page::before { position:absolute; inset:0; pointer-events:none; content:""; background:repeating-linear-gradient(0deg, transparent 0, transparent 31px, rgba(92,111,104,.09) 32px); }
+    .page::after { position:absolute; top:0; bottom:0; left:.42in; width:1px; content:""; background:rgba(183,71,45,.22); }
+    .content { position:relative; z-index:1; height:100%; }
+    h1,h2,h3,.serif { font-family:Georgia, "Times New Roman", serif; font-weight:500; }
+    h1 { margin:0; font-size:73pt; letter-spacing:-4px; line-height:.82; }
+    h2 { margin:0 0 15px; font-size:32pt; line-height:1.02; letter-spacing:-1px; }
+    h3 { margin:14px 0 5px; font-size:15pt; }
+    p, li { font-size:10.2pt; line-height:1.47; }
+    p { margin:0 0 10px; }
+    ul,ol { margin:4px 0 10px; padding-left:20px; }
+    li { margin-bottom:5px; }
+    .kicker { margin:0 0 9px; color:var(--red); font:700 8.7pt "Courier New", monospace; letter-spacing:.07em; text-transform:uppercase; }
+    .deck { max-width:5.9in; color:var(--muted); font:17pt/1.35 Georgia,serif; }
+    .rule { height:2px; margin:16px 0 20px; background:var(--ink); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .card { padding:14px 15px; background:rgba(255,250,240,.84); border:1px solid var(--rule); box-shadow:3px 4px 0 rgba(72,61,50,.10); }
+    .note { padding:13px 15px; background:#fbf5df; border-left:5px solid var(--gold); }
+    .test-finding { padding:15px 17px; background:rgba(183,71,45,.07); border-top:2px solid var(--red); border-bottom:1px solid var(--rule); }
+    .test-finding h3 { margin-top:0; }
+    .testing-sequence { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; margin-top:20px; }
+    .testing-step { padding-top:12px; border-top:2px solid var(--red); }
+    .accent { color:var(--red); }
+    .big-number { display:block; margin:0 0 12px; color:var(--red); font:38pt/1 Georgia,serif; }
+    .outcome-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .outcome-metric { padding:14px 4px 0; border-top:2px solid var(--red); }
+    .scope-decision { padding:14px 4px 0; border-top:2px solid var(--red); }
+    .experience-flow { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:28px; padding-top:18px; border-top:1px solid var(--rule); }
+    .experience-step { position:relative; padding-right:8px; }
+    .experience-step:not(:last-child)::after { position:absolute; top:1px; right:-5px; color:var(--red); content:"→"; font:16pt Georgia,serif; }
+    .experience-step strong { display:block; margin-bottom:5px; font:500 14pt/1.15 Georgia,serif; }
+    .caption { margin-top:6px; color:var(--muted); font-size:8.2pt; line-height:1.35; }
+    .footer { position:absolute; right:0; bottom:0; left:0; display:flex; justify-content:space-between; padding-top:7px; border-top:1px solid var(--rule); color:var(--muted); font:7.8pt "Courier New",monospace; }
+    .screen { width:100%; display:block; border:1px solid var(--rule); box-shadow:5px 6px 0 rgba(72,61,50,.14); }
+    .hero-screen { margin-top:26px; height:5.55in; object-fit:cover; object-position:top; }
+    .flow { display:grid; grid-template-columns:1fr 24px 1fr 24px 1fr; align-items:center; gap:5px; margin:22px 0; }
+    .flow .box { min-height:76px; display:grid; place-items:center; padding:10px; text-align:center; background:var(--cream); border:1px solid var(--rule); font:700 10pt/1.25 "Courier New",monospace; }
+    .arrow { color:var(--red); font-size:20pt; text-align:center; }
+    .timeline { position:relative; margin:15px 0 0 8px; padding-left:24px; border-left:2px solid var(--teal); }
+    .timeline div { position:relative; margin-bottom:14px; }
+    .timeline div::before { position:absolute; left:-31px; top:3px; width:12px; height:12px; border-radius:50%; background:var(--red); content:""; }
+    .timeline strong { display:block; font:700 8.4pt "Courier New",monospace; color:var(--red); text-transform:uppercase; }
+    .quote { margin:16px 0; padding:13px 18px; color:var(--teal); border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); font:italic 17pt/1.35 Georgia,serif; }
+    .cover { display:flex; flex-direction:column; justify-content:space-between; padding-top:.38in; }
+    .cover .cookie { position:absolute; right:.25in; top:2.45in; width:3.1in; height:3.1in; border-radius:48% 52% 46% 54%; background:radial-gradient(circle at 35% 35%,#593019 0 5%,transparent 6%),radial-gradient(circle at 67% 28%,#593019 0 5%,transparent 6%),radial-gradient(circle at 60% 64%,#593019 0 6%,transparent 7%),radial-gradient(circle at 30% 70%,#593019 0 5%,transparent 6%),#dda24f; border:12px solid #a85f2e; box-shadow:12px 15px 0 rgba(72,61,50,.15),inset 12px 13px 0 rgba(255,238,183,.28); transform:rotate(5deg); }
+    .cover-meta { width:3.6in; margin-bottom:1in; padding:17px; background:rgba(255,250,240,.85); border:1px solid var(--rule); }
+    .small { font-size:8.6pt; }
+    a { color:var(--teal); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <section class="page"><div class="content cover">
+    <div><p class="kicker">AET 330T · AI Explorations · Fall 2026</p><h1>Half<br>Baked</h1><p class="deck" style="margin-top:22px">Experiment before you bake.</p><div class="cookie"></div></div>
+    <div class="cover-meta"><p class="kicker">Project breakdown</p><p class="serif" style="font-size:20pt;margin-bottom:6px">Ella Gault</p><p>December 7, 2026</p><p class="small"><a href="https://ellad.github.io/AI_Explorations_project5/">ellad.github.io/AI_Explorations_project5</a><br><a href="https://github.com/ellad/AI_Explorations_project5">github.com/ellad/AI_Explorations_project5</a></p></div>
+    <div class="footer"><span>HALF BAKED</span><span>01</span></div>
+  </div></section>
+
+  <section class="page"><div class="content">
+    <p class="kicker">Overview</p><h2>A baking experiment,<br>not a black box</h2><p class="deck">I made Half Baked to help home bakers understand how small recipe changes may affect a familiar chocolate-chip cookie.</p>
+    <div class="rule"></div>
+    <div class="grid2"><div><h3>What I wanted users to experience</h3><p>I wanted users to begin with a recipe they recognized, make a change without needing to understand baking chemistry first, and see both what might happen and why. They can choose a texture direction, adjust supported ingredients, select a yield and measurement system, and generate a recipe with predictions and matching instructions.</p><h3>What the system needed to do</h3><p>I needed the ratios, ingredient amounts, comparisons, predictions, calories, cookie illustration, and baking method to stay synchronized.</p></div><div class="scope-decision"><p class="kicker">Scope decision</p><h3>One cookie system, researched in depth</h3><p>My original pitch described a broader recipe experimenter. I narrowed the project to chocolate-chip cookies so I could research the interactions carefully instead of claiming the site could predict any recipe.</p></div></div>
+    <div class="experience-flow"><div class="experience-step"><p class="kicker">01</p><strong>Choose a direction</strong><p>Start with the control recipe and move toward dense and chewy or thin and crispy.</p></div><div class="experience-step"><p class="kicker">02</p><strong>Review predictions</strong><p>See which qualities may change and why the model expects that direction.</p></div><div class="experience-step"><p class="kicker">03</p><strong>Generate the recipe</strong><p>Choose a yield and view practical amounts in weight or volume.</p></div><div class="experience-step"><p class="kicker">04</p><strong>Bake with context</strong><p>Follow instructions that adapt to the selected formula and upgrades.</p></div></div>
+    <div class="note" style="margin-top:25px"><p class="kicker">The central promise</p><p class="serif" style="font-size:17pt;line-height:1.35;margin:0">Half Baked does not choose a “perfect” cookie. It helps users understand the trade-offs behind the cookie they want to make.</p></div>
+    <div class="footer"><span>OVERVIEW & GOALS</span><span>02</span></div>
+  </div></section>
+
+  <section class="page"><div class="content">
+    <p class="kicker">Design</p><h2>Kitchen notebook meets<br>food-science tool</h2>
+    <img class="screen hero-screen" src="site-overview.png" alt="The final Half Baked interface">
+    <div class="grid3" style="margin-top:18px"><div><p class="kicker">Warm</p><p>I used cream paper, dark brown type, recipe-card layers, and tape details to make the site feel like a working kitchen notebook.</p></div><div><p class="kicker">Explanatory</p><p>The cookie illustration changes with the recipe, while the notes explain qualities such as chewiness that an image cannot show by itself.</p></div><div><p class="kicker">Accessible</p><p>I included keyboard controls, text labels, focus-returning dialogs, and narrow-screen cards so the interface does not rely only on color or position.</p></div></div>
+    <div class="footer"><span>VISUAL & INTERACTION DESIGN</span><span>03</span></div>
+  </div></section>
+
+  <section class="page"><div class="content">
+    <p class="kicker">System</p><h2>One state drives<br>every output</h2><p class="deck">I kept the project lean with semantic HTML and CSS, modular JavaScript, Vite, and Node’s built-in test runner.</p>
+    <div class="flow"><div class="box">USER<br>CONTROLS</div><div class="arrow">→</div><div class="box">EXPERIMENT<br>STATE</div><div class="arrow">→</div><div class="box">DERIVED<br>RECIPE</div></div>
+    <div class="flow"><div class="box">PREDICTIONS</div><div class="arrow">+</div><div class="box">COMPARISON<br>& CALORIES</div><div class="arrow">+</div><div class="box">INSTRUCTIONS<br>& VISUALS</div></div>
+    <div class="grid2" style="margin-top:22px"><div><h3>Shared rules</h3><p>I wrote the recipe changes as separate functions and kept the control formula available for comparison. Changing the yield scales the amounts without changing the ratios. Unsupported values either fail clearly or produce a warning instead of a made-up answer.</p><h3>Why this matters</h3><p>Every result comes from the same calculated recipe, so the comparison table, calorie estimate, illustration, and baking method cannot quietly disagree.</p></div><div class="note"><p class="kicker">Model boundary</p><p><strong>The site predicts directions, not guaranteed outcomes.</strong></p><p>I used evidence labels, cautious language, supported ranges, and competing-effect explanations to make that uncertainty visible.</p></div></div>
+    <div class="footer"><span>HOW THE SYSTEM WORKS</span><span>04</span></div>
+  </div></section>
+
+  <section class="page"><div class="content">
+    <p class="kicker">Process</p><h2>Research changed<br>the product</h2>
+    <div class="timeline"><div><strong>Phase 1 · Define</strong><p>I chose the baking idea over a scam-awareness tool because it was safer and more realistic to complete well in five weeks.</p></div><div><strong>Phase 2 · Prove</strong><p>I built one complete loop for ratios, corn syrup, yield scaling, predictions, evidence, and reset.</p></div><div><strong>Phase 3 · Expand</strong><p>I added the grouped texture control, oil substitution, control-versus-experiment comparison, and responsive controls.</p></div><div><strong>Phase 4 · Explain</strong><p>I reorganized the interface around the cookie preview and added dialogs, instructions, measurements, calories, and eight researched upgrades.</p></div><div><strong>Phase 5 · Correct & verify</strong><p>I responded to bake and usability findings, revised the oil and instruction rules, tested mobile and keyboard behavior, and documented what still needs validation.</p></div></div>
+    <div class="grid2" style="margin-top:13px"><div class="card"><p class="kicker">What I researched</p><p>I started with the Toll House control formula and used baking-science and recipe evidence from USDA, King Arthur Baking, Serious Eats, Milk Street, Allrecipes, and comparable oil-cookie recipes.</p></div><div class="card"><p class="kicker">What I cut</p><p>I left out multiple baked goods, arbitrary custom recipes, bread flour, egg substitutes, baking-powder swaps, saved experiments, and technique predictions I could not support.</p></div></div>
+    <div class="footer"><span>RESEARCH & DEVELOPMENT</span><span>05</span></div>
+  </div></section>
+
+  <section class="page"><div class="content">
+    <p class="kicker">Key correction</p><h2>The oil test failed—<br>so the model changed</h2>
+    <div class="test-finding"><p class="kicker">Test finding</p><h3>The cookies spread together into one sheet.</h3><p>The tester also reported that the equal-volume oil recipe seemed not to have enough flour. That result showed me that the formula needed to change, not just the instructions.</p></div>
+    <div class="grid2" style="margin-top:18px"><div><h3>What I found</h3><p>My formula used an oil-to-flour ratio of about <strong>0.673</strong>. I compared six chocolate-chip-cookie recipes made specifically with liquid oil and found ratios around <strong>0.44–0.55</strong>.</p></div><div><h3>What I changed</h3><p>I removed the percentage replacement slider and replaced it with complete <strong>Butter</strong> or <strong>Vegetable oil</strong> recipes. I set the oil formula to a 0.50 ratio anchored to flour.</p></div></div>
+    <div class="quote">“A plausible conversion is not the same as a usable recipe.”</div>
+    <div class="grid2"><div><h3>Related corrections</h3><ul><li>I recalculated portion weight from the finished formula.</li><li>I matched texture instructions to the actual portion size.</li><li>I added oil-specific mixing and chilling directions.</li><li>I removed explanations that referred to butter when the recipe contained none.</li></ul></div><div class="note"><p class="kicker">Still open</p><p>The new 0.50 oil formula is based on stronger comparisons, but it has not had its follow-up bake yet. I labeled that limitation instead of describing the revision as validated.</p></div></div>
+    <div class="footer"><span>CHANGE MADE & WHY</span><span>06</span></div>
+  </div></section>
+
+  <section class="page"><div class="content">
+    <p class="kicker">User testing</p><h2>Tester 2 found the<br>predicted direction</h2><p class="deck">An intermediate dense-and-chewy experiment produced the clearest difference in interior texture.</p>
+    <div class="testing-sequence"><div class="testing-step"><p class="kicker">Before baking</p><h3>Unsure the change would be noticeable</h3><p>Tester 2 understood how ingredient ratios could affect a cookie but questioned whether a small slider adjustment would create a difference they could detect.</p></div><div class="testing-step"><p class="kicker">After baking</p><h3>Chewier with a soft center</h3><p>The cookies were denser and chewier than the tester’s usual Toll House cookies and stayed soft after cooling.</p></div></div>
+    <h3 style="margin-top:22px">Usability and supporting findings</h3><div class="grid2"><ul><li>The texture slider was intuitive and approachable.</li><li>The cookie image and notes worked best together.</li><li>Recipe amounts and instructions were easy to locate.</li><li>Spread and thickness changed less noticeably than the interior texture.</li></ul><ul><li>Clarify whether a slider step is subtle, moderate, or significant.</li><li>Consider staged customize → predict → bake views.</li><li>Strengthen control-versus-experiment visualization and preparation cues.</li></ul></div>
+    <div class="note" style="margin-top:12px"><p><strong>How I interpreted it:</strong> The result was encouraging, but it was not proof that the recipe change caused every difference. There was no control batch baked at the same time, and I did not receive the exact setting, equipment, or measurement mode. I recorded the tester’s suggestions as possible next steps rather than claiming I had already built them.</p></div>
+    <div class="footer"><span>FINDINGS & INTERPRETATION</span><span>07</span></div>
+  </div></section>
+
+  <section class="page"><div class="content">
+    <p class="kicker">Outcome</p><h2>Verified, useful,<br>and honest about limits</h2>
+    <div class="outcome-metrics"><div class="outcome-metric"><span class="big-number">55</span><p>automated tests pass across formulas, predictions, instructions, measurements, nutrition, upgrades, and validation.</p></div><div class="outcome-metric"><span class="big-number">8</span><p>researched upgrades change the recipe and method without making unsupported texture claims.</p></div><div class="outcome-metric"><span class="big-number">1</span><p>shared experiment state keeps every result synchronized.</p></div></div>
+    <div class="grid2" style="margin-top:21px"><div><h3>What worked</h3><p>The final project turns supported cookie changes into an understandable experiment, keeps uncertainty visible, works with a keyboard and on mobile, and produces practical recipes in weight or volume.</p><h3>What remains</h3><p>I still need to test the revised oil formula and repeat the endpoint bakes beside control batches made at the same time. I would also like to explore the staged workflow and side-by-side cookie comparison requested in testing.</p></div><div><h3>What I learned</h3><p>The most important lesson was to change the underlying rule when the evidence showed a structural problem. The failed oil bake mattered more than interface polish. It redirected my research, simplified the control, and made the project more honest.</p><h3>Where it could go next</h3><p>After stronger controlled bake tests, I could add saved experiments, real comparison photographs, or another baked good with its own researched model.</p></div></div>
+    <div class="rule"></div><p class="kicker">Credits</p><p class="small">Control formula: Nestlé Toll House. Research and nutrition references: USDA FoodData Central, King Arthur Baking, Serious Eats, Milk Street, Allrecipes, and sources documented in <strong>research.md</strong>. Vite is used under the MIT License. Interface illustration and code were created for this project. A very special thanks to our test bakers who helped shape this site.</p>
+    <div class="footer"><span>RESULTS, REFLECTION & CREDITS</span><span>08</span></div>
+  </div></section>
+</body>
+</html>

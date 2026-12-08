@@ -212,6 +212,32 @@ Keep participant observations separate from interpretation.
 - Reason for the decision:
 - How the revision will be verified:
 
+## Completed session — Tester 2, slightly denser and chewier
+
+### Session record
+
+- **Participant code:** Tester 2
+- **Assignment:** Move the texture control two or three steps toward dense and chewy and compare the result with a familiar Toll House–style cookie.
+- **Date, yield, measurement mode, upgrades, exact setting, brands, equipment, and deviations:** Not reported in the submitted notes.
+- **First impression:** The site appeared to customize a familiar chocolate-chip cookie around personal preferences instead of requiring the User to find an unrelated recipe.
+- **Starting the experiment:** The texture control was easy to find and intuitive. The tester suggested a short introductory sequence explaining the order of customization steps.
+- **Predictions understood:** A denser, chewier interior; a soft center after cooling; slightly less spread and greater thickness; reduced crispness; and a more substantial bite without becoming cakey. The tester expected a noticeable but modest change because the setting was intermediate.
+- **Prediction presentation:** The cookie illustration and text worked together, especially for qualities such as density and chewiness that an image cannot communicate alone. The tester requested a side-by-side control and experiment view and labels describing whether each slider step represents a subtle, moderate, or significant expected change.
+- **Trust before baking:** 7/10. The general ingredient-ratio concept was credible, but the tester was unsure whether a small change would be detectable and wanted brief ingredient-science explanations.
+- **Recipe and instructions:** Both were easy to locate and logically ordered. The tester wanted a simplified baking-only view, practical cup/spoon equivalents, and advance notice of ingredient temperature, chilling, and oven requirements.
+- **Information load:** The page felt somewhat crowded because customization, predictions, ingredients, and instructions appeared within one continuous experience. The tester proposed three stages: customize, review predictions, and generate the final recipe.
+- **Bake observations:** The finished cookies generally matched the predictions. Their interior had a more substantial chewy bite and retained a soft center after cooling. They appeared slightly thicker than the tester's usual Toll House–style cookies, although spread and thickness differences were less noticeable than the texture change.
+- **Prediction result:** The dense/chewy and soft-center predictions were supported by this experience. Reduced spread and greater thickness were directionally consistent but less clear.
+- **Confidence after use:** The tester would use Half Baked for another experiment and described it as a useful thought partner for shaping a baking experiment.
+- **Optional photo:** Not included with the submitted text.
+
+### Developer interpretation and decision
+
+- **Interpretation:** One participant successfully understood the site's purpose, completed an intermediate dense/chewy experiment, and reported the strongest perceptible change in the same direction the model predicted. This is encouraging preliminary evidence, not proof of causation, because there was no same-session control and several session details were not recorded.
+- **Usability findings:** Preserve the approachable texture control. Consider clearer adjustment-magnitude labels, a short first-use sequence, a simplified final-recipe view, advance preparation cues, and a stronger control-versus-experiment visual comparison.
+- **Approved revision:** No additional interface revision has been approved from this session yet. The existing recipe comparison already provides numerical control-versus-experiment information, but the requested side-by-side cookie visualization and staged workflow remain future options.
+- **More evidence needed:** Yes. Repeat the dense/chewy comparison with recorded settings and a same-session control, and complete a test bake of the revised vegetable-oil formula.
+
 ## Success criteria
 
 The study is complete when:
